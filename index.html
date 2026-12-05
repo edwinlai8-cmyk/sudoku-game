@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Modern Sudoku</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Phosphor Icons for crisp, modern icons -->
+    <!-- Phosphor Icons for crisp, modern UI icons -->
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
         body {
             font-family: 'Inter', sans-serif;
@@ -16,110 +16,390 @@
         }
 
         /* 
-         * Elegant Sudoku Grid System
-         * Uses CSS Grid for structure, and nth-child selectors to draw the thick borders 
-         * dividing the 3x3 subgrids without needing complex JS logic.
+         * Sudoku 9x9 Grid System
+         * Uses CSS Grid and nth-child rules for crisp 3x3 subgrid borders.
          */
         .sudoku-grid {
             display: grid;
             grid-template-columns: repeat(9, 1fr);
-            border: 2px solid #1e293b; /* slate-800 */
-            background-color: #1e293b; /* Thin inner borders */
+            border: 2.5px solid #1e293b; /* slate-800 */
+            background-color: #cbd5e1;   /* subtle inner cell dividers */
             gap: 1px;
         }
 
         .cell {
-            background-color: white;
+            background-color: #ffffff;
             aspect-ratio: 1 / 1;
             display: flex;
             align-items: center;
             justify-content: center;
+            position: relative;
             transition: background-color 0.15s ease, color 0.15s ease;
+            overflow: hidden;
         }
 
-        /* Thick right border for the 3rd and 6th columns */
+        /* Thick right border for 3rd and 6th columns */
         .cell:nth-child(9n+3), 
         .cell:nth-child(9n+6) {
-            border-right: 2px solid #1e293b;
+            border-right: 2.5px solid #1e293b;
         }
 
-        /* Thick bottom border for the 3rd and 6th rows (cells 19-27 and 46-54) */
+        /* Thick bottom border for 3rd and 6th rows (cells 19-27 and 46-54) */
         .cell:nth-child(n+19):nth-child(-n+27),
         .cell:nth-child(n+46):nth-child(-n+54) {
-            border-bottom: 2px solid #1e293b;
+            border-bottom: 2.5px solid #1e293b;
         }
 
-        /* Prevent default actions on double tap for touch devices */
+        /* Prevent double-tap zoom on touch devices */
         button, .cell {
             touch-action: manipulation;
         }
 
-        /* Custom animation for the win modal */
+        /* 3x3 Mini-grid for Light Orange Hint Candidates */
+        .hint-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            width: 100%;
+            height: 100%;
+            padding: 1px;
+            pointer-events: none;
+        }
+
+        .hint-num {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(7px, 2vw, 10px);
+            line-height: 1;
+            font-weight: 700;
+            color: #fb923c; /* light orange (orange-400) */
+        }
+
+        /* Horizontal Shake Animation for Mistake Entries */
+        @keyframes shakeMistake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-4px); }
+            40% { transform: translateX(4px); }
+            60% { transform: translateX(-3px); }
+            80% { transform: translateX(3px); }
+        }
+        .animate-shake {
+            animation: shakeMistake 0.35s ease-in-out;
+        }
+
+        /* Light Blue Completion Flash Animation */
+        @keyframes flashLightBlue {
+            0% {
+                background-color: #e0f2fe !important;
+                transform: scale(1);
+            }
+            35% {
+                background-color: #38bdf8 !important;
+                color: #0c4a6e !important;
+                transform: scale(1.04);
+                z-index: 5;
+            }
+            70% {
+                background-color: #bae6fd !important;
+                transform: scale(1);
+            }
+            100% {
+                background-color: #e0f2fe !important;
+                transform: scale(1);
+            }
+        }
+        .animate-flash-blue {
+            animation: flashLightBlue 0.75s ease-out forwards;
+        }
+
+        /* Pop-in for Celebration Overlay */
         @keyframes popIn {
-            0% { transform: scale(0.9); opacity: 0; }
+            0% { transform: scale(0.88); opacity: 0; }
             100% { transform: scale(1); opacity: 1; }
         }
         .animate-pop-in {
-            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
         }
 
-        /* Flash animation for completed rows/cols/boxes */
-        @keyframes flashGreen {
-            0% { background-color: #86efac !important; color: #14532d !important; }
-            100% { background-color: transparent; }
+        /* Monchhichi Dancing Animations */
+        @keyframes monchhichiBounceLeft {
+            0%, 100% { transform: translateY(0) rotate(-4deg); }
+            25% { transform: translateY(-10px) rotate(3deg); }
+            50% { transform: translateY(0) rotate(5deg); }
+            75% { transform: translateY(-8px) rotate(-3deg); }
         }
-        .animate-flash {
-            animation: flashGreen 0.6s ease-out;
+        @keyframes monchhichiBounceRight {
+            0%, 100% { transform: translateY(0) rotate(4deg); }
+            25% { transform: translateY(-8px) rotate(-3deg); }
+            50% { transform: translateY(0) rotate(-5deg); }
+            75% { transform: translateY(-10px) rotate(3deg); }
+        }
+        @keyframes armWaveLeft {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-28deg); }
+        }
+        @keyframes armWaveRight {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(28deg); }
+        }
+        @keyframes floatHeart {
+            0% { transform: translateY(10px) scale(0.7); opacity: 0; }
+            30% { opacity: 1; }
+            100% { transform: translateY(-38px) scale(1.15); opacity: 0; }
+        }
+        @keyframes confettiFall {
+            0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(260px) rotate(360deg); opacity: 0; }
+        }
+
+        .dance-boy {
+            animation: monchhichiBounceLeft 0.9s ease-in-out infinite;
+            transform-origin: bottom center;
+        }
+        .dance-girl {
+            animation: monchhichiBounceRight 0.9s ease-in-out infinite;
+            transform-origin: bottom center;
+        }
+        .wave-arm-l {
+            animation: armWaveLeft 0.45s ease-in-out infinite;
+            transform-origin: 42px 86px;
+        }
+        .wave-arm-r {
+            animation: armWaveRight 0.45s ease-in-out infinite;
+            transform-origin: 98px 86px;
+        }
+        .float-item {
+            animation: floatHeart 1.8s ease-out infinite;
+        }
+        .confetti-piece {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+            animation: confettiFall 2.4s linear infinite;
+            pointer-events: none;
         }
     </style>
 </head>
 <body class="bg-slate-50 min-h-screen flex flex-col text-slate-800 selection:bg-indigo-100">
 
-    <!-- Header -->
-    <header class="w-full max-w-md mx-auto pt-6 px-4 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-            <i class="ph-fill ph-game-controller text-3xl text-indigo-600"></i>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Sudoku</h1>
+    <!-- Header Bar -->
+    <header class="w-full max-w-md mx-auto pt-4 px-4 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="w-9 h-9 bg-indigo-600 text-white rounded-xl flex items-center justify-center shadow-sm">
+                    <i class="ph-fill ph-grid-nine text-xl"></i>
+                </div>
+                <h1 class="text-xl font-extrabold tracking-tight text-slate-900">Sudoku</h1>
+            </div>
+            <div class="flex items-center gap-2">
+                <select id="difficulty" class="bg-white border border-slate-300 text-slate-700 text-xs sm:text-sm font-medium rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 px-2.5 py-1.5 shadow-sm outline-none cursor-pointer">
+                    <option value="32">Easy</option>
+                    <option value="44" selected>Medium</option>
+                    <option value="54">Hard</option>
+                </select>
+                <button id="new-game-btn" onclick="initGame()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg shadow-sm transition-colors active:scale-95 flex items-center gap-1" title="Start New Game">
+                    <i class="ph ph-plus-circle text-base"></i>
+                    <span>New</span>
+                </button>
+            </div>
         </div>
-        <div class="flex items-center gap-3">
-            <select id="difficulty" class="bg-white border border-slate-300 text-slate-700 text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block px-2.5 py-1.5 shadow-sm outline-none cursor-pointer">
-                <option value="35">Easy</option>
-                <option value="45" selected>Medium</option>
-                <option value="55">Hard</option>
-            </select>
-            <button id="new-game-btn" onclick="initGame()" class="p-2 text-indigo-600 hover:bg-indigo-50 rounded-full transition-colors" title="New Game">
-                <i class="ph ph-arrow-counter-clockwise text-2xl"></i>
-            </button>
+
+        <!-- Stats & Mistake Feedback Row -->
+        <div class="flex items-center justify-between bg-white px-3.5 py-2 rounded-xl border border-slate-200 shadow-sm text-xs sm:text-sm">
+            <div class="flex items-center gap-1.5 font-semibold text-slate-600">
+                <i class="ph-fill ph-warning-circle text-red-500 text-base"></i>
+                <span>Mistakes:</span>
+                <span id="mistake-count" class="text-red-600 font-bold">0</span>
+            </div>
+
+            <!-- Subtle Non-Blocking Mistake Feedback Badge -->
+            <div id="mistake-toast" class="opacity-0 transition-opacity duration-200 bg-red-100 text-red-700 border border-red-200 px-2.5 py-0.5 rounded-full text-xs font-semibold flex items-center gap-1 pointer-events-none">
+                <i class="ph-bold ph-x-circle"></i>
+                <span>Incorrect! Try again</span>
+            </div>
+
+            <div class="flex items-center gap-1.5 font-semibold text-slate-600">
+                <i class="ph-fill ph-clock text-indigo-500 text-base"></i>
+                <span id="timer-display" class="font-mono text-slate-800">00:00</span>
+            </div>
         </div>
     </header>
 
     <!-- Main Game Area -->
-    <main class="flex-grow flex flex-col items-center w-full max-w-md mx-auto p-4">
+    <main class="flex-grow flex flex-col items-center w-full max-w-md mx-auto px-4 pt-3 pb-5">
         
         <!-- Game Board Container -->
-        <div class="w-full bg-white p-1 md:p-2 rounded-xl shadow-lg border border-slate-200 mb-6 relative">
-            <div id="grid" class="sudoku-grid w-full rounded-sm overflow-hidden">
-                <!-- Cells will be generated here by JS -->
+        <div class="w-full bg-white p-1.5 sm:p-2 rounded-2xl shadow-lg border border-slate-200 mb-3 relative">
+            <div id="grid" class="sudoku-grid w-full rounded-md overflow-hidden">
+                <!-- 81 Sudoku cells injected via JS -->
             </div>
 
-            <!-- Victory Overlay -->
-            <div id="win-overlay" class="hidden absolute inset-0 bg-white/80 backdrop-blur-sm z-10 flex flex-col items-center justify-center rounded-xl animate-pop-in">
-                <div class="bg-white p-6 rounded-2xl shadow-2xl border border-slate-100 text-center mx-4">
-                    <div class="w-16 h-16 bg-green-100 text-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <i class="ph-fill ph-check-circle text-4xl"></i>
+            <!-- Dancing Monchhichi Couple Celebration Overlay -->
+            <div id="win-overlay" class="hidden absolute inset-0 bg-sky-50/95 backdrop-blur-sm z-20 flex flex-col items-center justify-center rounded-2xl animate-pop-in overflow-hidden p-4">
+                <!-- Confetti Container -->
+                <div id="confetti-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+                <!-- Close Button to admire the completed board -->
+                <button onclick="closeWinOverlay()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-slate-500 hover:text-slate-800 shadow-sm border border-slate-200 flex items-center justify-center transition-colors z-30" title="Close overlay">
+                    <i class="ph-bold ph-x text-base"></i>
+                </button>
+
+                <div class="relative z-10 flex flex-col items-center text-center w-full max-w-xs">
+                    <!-- Floating Hearts & Music Notes -->
+                    <div class="relative w-full h-10 mb-1 flex items-center justify-center gap-6 pointer-events-none">
+                        <span class="float-item text-pink-500 text-xl" style="animation-delay: 0s;">♪</span>
+                        <span class="float-item text-rose-500 text-2xl" style="animation-delay: 0.4s;">♥</span>
+                        <span class="float-item text-amber-400 text-xl" style="animation-delay: 0.8s;">✦</span>
+                        <span class="float-item text-sky-500 text-xl" style="animation-delay: 1.1s;">♫</span>
+                        <span class="float-item text-pink-400 text-lg" style="animation-delay: 1.4s;">♥</span>
                     </div>
-                    <h2 class="text-2xl font-bold text-slate-900 mb-2">Puzzle Solved!</h2>
-                    <p class="text-slate-600 mb-6">Excellent logic. You've successfully completed the board.</p>
-                    <button onclick="initGame()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-6 rounded-xl shadow-md transition-colors active:scale-95">
-                        Play Again
+
+                    <!-- Dancing Monchhichi Couple SVGs -->
+                    <div class="flex items-end justify-center gap-2 mb-3">
+                        <!-- Boy Monchhichi -->
+                        <svg viewBox="0 0 140 165" class="w-32 h-36 sm:w-36 sm:h-40 dance-boy drop-shadow-md" aria-label="Dancing Boy Monchhichi">
+                            <!-- Ears -->
+                            <circle cx="28" cy="54" r="14" fill="#7c4724"/>
+                            <circle cx="28" cy="54" r="8" fill="#fcd5b5"/>
+                            <circle cx="112" cy="54" r="14" fill="#7c4724"/>
+                            <circle cx="112" cy="54" r="8" fill="#fcd5b5"/>
+                            <!-- Fluffy Head Fur -->
+                            <circle cx="70" cy="56" r="40" fill="#7c4724"/>
+                            <circle cx="48" cy="24" r="12" fill="#7c4724"/>
+                            <circle cx="70" cy="18" r="14" fill="#7c4724"/>
+                            <circle cx="92" cy="24" r="12" fill="#7c4724"/>
+                            <!-- Peach Face -->
+                            <ellipse cx="70" cy="61" rx="28" ry="23" fill="#fde2c8"/>
+                            <!-- Hair Tuft on Forehead -->
+                            <path d="M56 38 Q70 48 84 38 Q75 32 70 36 Q65 32 56 38 Z" fill="#7c4724"/>
+                            <!-- Eyes with Highlights -->
+                            <circle cx="57" cy="57" r="5" fill="#1e1b18"/>
+                            <circle cx="55.5" cy="55" r="1.8" fill="#ffffff"/>
+                            <circle cx="83" cy="57" r="5" fill="#1e1b18"/>
+                            <circle cx="81.5" cy="55" r="1.8" fill="#ffffff"/>
+                            <!-- Rosy Cheeks & Freckles -->
+                            <ellipse cx="49" cy="66" rx="5.5" ry="3.5" fill="#fca5a5" opacity="0.8"/>
+                            <ellipse cx="91" cy="66" rx="5.5" ry="3.5" fill="#fca5a5" opacity="0.8"/>
+                            <circle cx="48" cy="65" r="0.9" fill="#b45309"/>
+                            <circle cx="51" cy="67" r="0.9" fill="#b45309"/>
+                            <circle cx="89" cy="67" r="0.9" fill="#b45309"/>
+                            <circle cx="92" cy="65" r="0.9" fill="#b45309"/>
+                            <!-- Cute Nose & Happy Smile -->
+                            <ellipse cx="70" cy="64" rx="2.5" ry="1.8" fill="#7c4724"/>
+                            <path d="M62 71 Q70 79 78 71" fill="none" stroke="#7c4724" stroke-width="2.5" stroke-linecap="round"/>
+                            <!-- Body -->
+                            <ellipse cx="70" cy="116" rx="30" ry="32" fill="#7c4724"/>
+                            <!-- Waving Left Arm -->
+                            <g class="wave-arm-l">
+                                <path d="M44 96 Q24 84 22 68" fill="none" stroke="#7c4724" stroke-width="14" stroke-linecap="round"/>
+                                <circle cx="22" cy="67" r="7.5" fill="#fde2c8"/>
+                            </g>
+                            <!-- Waving Right Arm -->
+                            <g class="wave-arm-r">
+                                <path d="M96 96 Q116 84 118 68" fill="none" stroke="#7c4724" stroke-width="14" stroke-linecap="round"/>
+                                <circle cx="118" cy="67" r="7.5" fill="#fde2c8"/>
+                            </g>
+                            <!-- Classic Red Bib -->
+                            <path d="M49 91 Q70 98 91 91 L87 115 Q70 124 53 115 Z" fill="#ef4444"/>
+                            <path d="M52 94 Q70 100 88 94" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="3 3"/>
+                            <text x="70" y="110" text-anchor="middle" fill="#ffffff" font-size="8" font-weight="800">M</text>
+                            <!-- Cute Feet -->
+                            <ellipse cx="53" cy="147" rx="11" ry="8" fill="#fde2c8"/>
+                            <ellipse cx="87" cy="147" rx="11" ry="8" fill="#fde2c8"/>
+                        </svg>
+
+                        <!-- Girl Monchhichi -->
+                        <svg viewBox="0 0 140 165" class="w-32 h-36 sm:w-36 sm:h-40 dance-girl drop-shadow-md" aria-label="Dancing Girl Monchhichi">
+                            <!-- Cute Pigtails -->
+                            <circle cx="34" cy="22" r="13" fill="#7c4724"/>
+                            <circle cx="106" cy="22" r="13" fill="#7c4724"/>
+                            <!-- Pink Bows on Pigtails -->
+                            <path d="M36 27 L46 21 L44 33 Z M36 27 L27 21 L29 33 Z" fill="#ec4899"/>
+                            <circle cx="36" cy="27" r="3.5" fill="#db2777"/>
+                            <path d="M104 27 L94 21 L96 33 Z M104 27 L113 21 L111 33 Z" fill="#ec4899"/>
+                            <circle cx="104" cy="27" r="3.5" fill="#db2777"/>
+                            <!-- Ears -->
+                            <circle cx="28" cy="54" r="14" fill="#7c4724"/>
+                            <circle cx="28" cy="54" r="8" fill="#fcd5b5"/>
+                            <circle cx="112" cy="54" r="14" fill="#7c4724"/>
+                            <circle cx="112" cy="54" r="8" fill="#fcd5b5"/>
+                            <!-- Fluffy Head Fur -->
+                            <circle cx="70" cy="56" r="40" fill="#7c4724"/>
+                            <!-- Peach Face -->
+                            <ellipse cx="70" cy="61" rx="28" ry="23" fill="#fde2c8"/>
+                            <!-- Bangs -->
+                            <path d="M54 39 Q70 49 86 39 Q76 32 70 36 Q64 32 54 39 Z" fill="#7c4724"/>
+                            <!-- Eyes with Lashes & Highlights -->
+                            <circle cx="57" cy="57" r="5" fill="#1e1b18"/>
+                            <circle cx="55.5" cy="55" r="1.8" fill="#ffffff"/>
+                            <path d="M51 54 L47 51 M53 52 L50 49" stroke="#1e1b18" stroke-width="1.5" stroke-linecap="round"/>
+                            <circle cx="83" cy="57" r="5" fill="#1e1b18"/>
+                            <circle cx="81.5" cy="55" r="1.8" fill="#ffffff"/>
+                            <path d="M89 54 L93 51 M87 52 L90 49" stroke="#1e1b18" stroke-width="1.5" stroke-linecap="round"/>
+                            <!-- Rosy Cheeks & Freckles -->
+                            <ellipse cx="49" cy="66" rx="5.5" ry="3.5" fill="#f9a8d4" opacity="0.9"/>
+                            <ellipse cx="91" cy="66" rx="5.5" ry="3.5" fill="#f9a8d4" opacity="0.9"/>
+                            <circle cx="48" cy="65" r="0.9" fill="#b45309"/>
+                            <circle cx="51" cy="67" r="0.9" fill="#b45309"/>
+                            <circle cx="89" cy="67" r="0.9" fill="#b45309"/>
+                            <circle cx="92" cy="65" r="0.9" fill="#b45309"/>
+                            <!-- Cute Nose & Happy Smile -->
+                            <ellipse cx="70" cy="64" rx="2.5" ry="1.8" fill="#7c4724"/>
+                            <path d="M62 71 Q70 79 78 71" fill="none" stroke="#7c4724" stroke-width="2.5" stroke-linecap="round"/>
+                            <!-- Body -->
+                            <ellipse cx="70" cy="116" rx="30" ry="32" fill="#7c4724"/>
+                            <!-- Waving Left Arm -->
+                            <g class="wave-arm-l">
+                                <path d="M44 96 Q24 84 22 68" fill="none" stroke="#7c4724" stroke-width="14" stroke-linecap="round"/>
+                                <circle cx="22" cy="67" r="7.5" fill="#fde2c8"/>
+                            </g>
+                            <!-- Waving Right Arm -->
+                            <g class="wave-arm-r">
+                                <path d="M96 96 Q116 84 118 68" fill="none" stroke="#7c4724" stroke-width="14" stroke-linecap="round"/>
+                                <circle cx="118" cy="67" r="7.5" fill="#fde2c8"/>
+                            </g>
+                            <!-- Cute Pink Dress / Bib Accent -->
+                            <path d="M48 92 Q70 98 92 92 L98 128 Q70 136 42 128 Z" fill="#f472b6"/>
+                            <circle cx="70" cy="106" r="4" fill="#ffffff"/>
+                            <circle cx="58" cy="118" r="3" fill="#fbcfe8"/>
+                            <circle cx="82" cy="118" r="3" fill="#fbcfe8"/>
+                            <!-- Cute Feet -->
+                            <ellipse cx="53" cy="147" rx="11" ry="8" fill="#fde2c8"/>
+                            <ellipse cx="87" cy="147" rx="11" ry="8" fill="#fde2c8"/>
+                        </svg>
+                    </div>
+
+                    <h2 class="text-2xl font-extrabold text-slate-900 mb-1">Yay! Puzzle Solved!</h2>
+                    <p id="win-summary" class="text-sm font-medium text-slate-600 mb-4">Time: 00:00 • Mistakes: 0</p>
+                    <button onclick="initGame()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-6 rounded-xl shadow-md transition-all active:scale-95 flex items-center justify-center gap-2">
+                        <i class="ph-bold ph-sparkle"></i>
+                        <span>Play New Game</span>
                     </button>
                 </div>
             </div>
         </div>
 
-        <!-- On-Screen Number Pad (For Mobile & Mouse Users) -->
-        <div id="numpad" class="grid grid-cols-5 gap-2 w-full mt-auto mb-4">
-            <!-- Buttons injected via JS -->
+        <!-- Controls Toolbar: Undo, Erase, Hint Toggle -->
+        <div class="grid grid-cols-3 gap-2 w-full mb-3">
+            <button id="undo-btn" onclick="handleUndo()" class="bg-white hover:bg-slate-100 text-slate-700 font-semibold py-2.5 px-3 rounded-xl shadow-sm border border-slate-200 active:scale-95 transition-all flex items-center justify-center gap-1.5 text-sm">
+                <i class="ph-bold ph-arrow-u-up-left text-lg text-slate-500"></i>
+                <span>Undo</span>
+            </button>
+            <button id="erase-btn" onclick="handleInput('clear')" class="bg-white hover:bg-red-50 text-slate-700 hover:text-red-600 font-semibold py-2.5 px-3 rounded-xl shadow-sm border border-slate-200 active:scale-95 transition-all flex items-center justify-center gap-1.5 text-sm">
+                <i class="ph-bold ph-eraser text-lg text-red-500"></i>
+                <span>Erase</span>
+            </button>
+            <button id="hint-toggle-btn" onclick="toggleHints()" class="bg-white hover:bg-orange-50 text-slate-700 font-semibold py-2.5 px-3 rounded-xl shadow-sm border border-slate-200 active:scale-95 transition-all flex items-center justify-center gap-1.5 text-sm">
+                <i class="ph-fill ph-lightbulb text-lg text-orange-400"></i>
+                <span id="hint-btn-label">Hint: OFF</span>
+            </button>
+        </div>
+
+        <!-- On-Screen Tactile Number Pad (1-9) -->
+        <div id="numpad" class="grid grid-cols-9 gap-1.5 w-full">
+            <!-- Number buttons 1-9 injected via JS -->
         </div>
 
     </main>
@@ -127,19 +407,22 @@
     <script>
         /**
          * SUDOKU GENERATOR (Backtracking Algorithm)
-         * Generates a completely valid Sudoku board and removes K digits to create a puzzle.
+         * Generates a complete valid 9x9 solution board, stores it, and removes K digits for the puzzle.
          */
         class SudokuGenerator {
             constructor(N, K) {
                 this.N = N;
                 this.K = K;
                 this.SRND = Math.sqrt(N);
-                this.mat = Array.from({length: N}, () => Array(N).fill(0));
+                this.mat = Array.from({ length: N }, () => Array(N).fill(0));
+                this.solution = [];
             }
 
-            fillValues() {
+            generate() {
                 this.fillDiagonal();
                 this.fillRemaining(0, this.SRND);
+                // Save full valid solution before removing digits
+                this.solution = this.mat.map(row => [...row]);
                 this.removeKDigits();
             }
 
@@ -163,14 +446,14 @@
                 for (let i = 0; i < this.SRND; i++) {
                     for (let j = 0; j < this.SRND; j++) {
                         do {
-                            num = Math.floor(Math.random() * this.N + 1);
+                            num = Math.floor(Math.random() * this.N) + 1;
                         } while (!this.unUsedInBox(rowStart, colStart, num));
                         this.mat[rowStart + i][colStart + j] = num;
                     }
                 }
             }
 
-            CheckIfSafe(i, j, num) {
+            checkIfSafe(i, j, num) {
                 return (
                     this.unUsedInRow(i, num) &&
                     this.unUsedInCol(j, num) &&
@@ -210,8 +493,10 @@
                     }
                 }
 
-                for (let num = 1; num <= this.N; num++) {
-                    if (this.CheckIfSafe(i, j, num)) {
+                // Shuffle digits 1-9 for varied boards
+                const nums = [1, 2, 3, 4, 5, 6, 7, 8, 9].sort(() => Math.random() - 0.5);
+                for (let num of nums) {
+                    if (this.checkIfSafe(i, j, num)) {
                         this.mat[i][j] = num;
                         if (this.fillRemaining(i, j + 1)) return true;
                         this.mat[i][j] = 0;
@@ -237,70 +522,151 @@
         // --- GAME STATE ---
         let board = [];
         let initialBoard = [];
-        let selectedCell = null; // Object {r, c}
+        let solution = [];
+        let history = [];
+        let selectedCell = null; // { r, c }
         let isGameWon = false;
+        let showHints = false;
+        let mistakes = 0;
+        let secondsElapsed = 0;
+        let timerInterval = null;
+        let toastTimeout = null;
 
         // --- INITIALIZATION ---
         function initGame() {
             const difficultySelect = document.getElementById('difficulty');
-            const emptyCells = parseInt(difficultySelect.value);
+            const emptyCells = parseInt(difficultySelect.value, 10);
 
-            // Generate fresh board
             const sudoku = new SudokuGenerator(9, emptyCells);
-            sudoku.fillValues();
+            sudoku.generate();
 
-            // Deep copy to store initial vs current state
-            board = JSON.parse(JSON.stringify(sudoku.mat));
-            initialBoard = JSON.parse(JSON.stringify(sudoku.mat));
+            board = sudoku.mat.map(row => [...row]);
+            initialBoard = sudoku.mat.map(row => [...row]);
+            solution = sudoku.solution.map(row => [...row]);
+            history = [];
 
             selectedCell = null;
             isGameWon = false;
+            mistakes = 0;
+            secondsElapsed = 0;
 
+            document.getElementById('mistake-count').textContent = '0';
             document.getElementById('win-overlay').classList.add('hidden');
-            
+            hideMistakeToast();
+            startTimer();
+
             renderGrid();
             updateGridVisuals();
+        }
+
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                if (!isGameWon) {
+                    secondsElapsed++;
+                    updateTimerDisplay();
+                }
+            }, 1000);
+        }
+
+        function formatTime(totalSeconds) {
+            const mins = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+            const secs = String(totalSeconds % 60).padStart(2, '0');
+            return `${mins}:${secs}`;
+        }
+
+        function updateTimerDisplay() {
+            document.getElementById('timer-display').textContent = formatTime(secondsElapsed);
         }
 
         function buildNumpad() {
             const pad = document.getElementById('numpad');
             pad.innerHTML = '';
-            
-            // Buttons 1-9
+
             for (let i = 1; i <= 9; i++) {
-                let btn = document.createElement('button');
+                const btn = document.createElement('button');
                 btn.id = `numpad-btn-${i}`;
-                btn.className = 'bg-white hover:bg-indigo-50 text-slate-800 font-bold py-3 md:py-4 rounded-xl shadow-sm border border-slate-200 active:scale-95 transition-all text-xl md:text-2xl';
+                btn.className = 'bg-white hover:bg-indigo-50 text-slate-800 font-bold py-3 sm:py-3.5 rounded-xl shadow-sm border border-slate-200 active:scale-95 transition-all text-lg sm:text-xl flex items-center justify-center relative';
                 btn.textContent = i;
                 btn.onclick = () => handleInput(i);
                 pad.appendChild(btn);
             }
-
-            // Erase Button
-            let clearBtn = document.createElement('button');
-            clearBtn.className = 'bg-slate-100 hover:bg-red-50 text-red-500 font-bold py-3 md:py-4 rounded-xl shadow-sm border border-slate-200 active:scale-95 transition-all flex items-center justify-center text-2xl col-span-1';
-            clearBtn.innerHTML = '<i class="ph ph-eraser"></i>';
-            clearBtn.onclick = () => handleInput('clear');
-            pad.appendChild(clearBtn);
         }
 
-        // --- RENDERING & LOGIC ---
+        // --- HINT TOGGLE & CANDIDATE COMPUTATION ---
+        function toggleHints() {
+            showHints = !showHints;
+            const btn = document.getElementById('hint-toggle-btn');
+            const label = document.getElementById('hint-btn-label');
+
+            if (showHints) {
+                btn.classList.remove('bg-white', 'text-slate-700', 'border-slate-200', 'hover:bg-orange-50');
+                btn.classList.add('bg-orange-100', 'text-orange-700', 'border-orange-300', 'ring-2', 'ring-orange-200');
+                label.textContent = 'Hint: ON';
+            } else {
+                btn.classList.add('bg-white', 'text-slate-700', 'border-slate-200', 'hover:bg-orange-50');
+                btn.classList.remove('bg-orange-100', 'text-orange-700', 'border-orange-300', 'ring-2', 'ring-orange-200');
+                label.textContent = 'Hint: OFF';
+            }
+
+            updateGridVisuals();
+        }
+
+        /**
+         * Computes all legally possible candidate numbers (1-9) for an empty cell
+         * based on correctly placed / given digits in its row, column, and 3x3 box.
+         */
+        function getPossibleCandidates(r, c) {
+            const used = new Set();
+
+            // Check row & column for correctly placed / given digits
+            for (let i = 0; i < 9; i++) {
+                if (board[r][i] !== 0 && board[r][i] === solution[r][i]) {
+                    used.add(board[r][i]);
+                }
+                if (board[i][c] !== 0 && board[i][c] === solution[i][c]) {
+                    used.add(board[i][c]);
+                }
+            }
+
+            // Check 3x3 box
+            const boxR = Math.floor(r / 3) * 3;
+            const boxC = Math.floor(c / 3) * 3;
+            for (let i = 0; i < 3; i++) {
+                for (let j = 0; j < 3; j++) {
+                    const val = board[boxR + i][boxC + j];
+                    if (val !== 0 && val === solution[boxR + i][boxC + j]) {
+                        used.add(val);
+                    }
+                }
+            }
+
+            const candidates = [];
+            for (let num = 1; num <= 9; num++) {
+                if (!used.has(num)) candidates.push(num);
+            }
+            return candidates;
+        }
+
+        // --- RENDERING ---
         function renderGrid() {
             const gridEl = document.getElementById('grid');
             gridEl.innerHTML = '';
+
             for (let r = 0; r < 9; r++) {
                 for (let c = 0; c < 9; c++) {
                     const cell = document.createElement('div');
-                    cell.className = 'cell cursor-pointer select-none text-xl md:text-2xl';
+                    cell.className = 'cell cursor-pointer select-none text-lg sm:text-2xl';
                     cell.dataset.r = r;
                     cell.dataset.c = c;
-                    
+
                     cell.addEventListener('click', () => {
                         if (isGameWon) return;
-                        selectedCell = {r, c};
+                        selectedCell = { r, c };
                         updateGridVisuals();
                     });
-                    
+
                     gridEl.appendChild(cell);
                 }
             }
@@ -309,11 +675,10 @@
         function updateGridVisuals() {
             const gridEl = document.getElementById('grid');
             const cells = gridEl.children;
-            const errors = getErrors();
 
-            let selR = selectedCell ? selectedCell.r : -1;
-            let selC = selectedCell ? selectedCell.c : -1;
-            let selVal = selectedCell ? board[selR][selC] : 0;
+            const selR = selectedCell ? selectedCell.r : -1;
+            const selC = selectedCell ? selectedCell.c : -1;
+            const selVal = selectedCell ? board[selR][selC] : 0;
 
             for (let r = 0; r < 9; r++) {
                 for (let c = 0; c < 9; c++) {
@@ -321,238 +686,313 @@
                     const cell = cells[index];
                     const val = board[r][c];
                     const isFixed = initialBoard[r][c] !== 0;
+                    const isMistake = val !== 0 && val !== solution[r][c];
 
-                    // Set Text Content
-                    cell.textContent = val !== 0 ? val : '';
+                    // Preserve flash animation class if currently animating
+                    const isFlashing = cell.classList.contains('animate-flash-blue');
 
-                    // 1. Reset Base Font Styling
-                    cell.className = 'cell cursor-pointer select-none text-xl md:text-2xl';
-                    if (isFixed) {
-                        cell.classList.add('text-slate-900', 'font-bold');
+                    // Reset base classes
+                    cell.className = 'cell cursor-pointer select-none text-lg sm:text-2xl';
+                    if (isFlashing) cell.classList.add('animate-flash-blue');
+
+                    // Render content: number OR light orange hint candidates
+                    if (val !== 0) {
+                        cell.innerHTML = '';
+                        cell.textContent = val;
+                    } else if (showHints) {
+                        const candidates = getPossibleCandidates(r, c);
+                        let html = '<div class="hint-grid">';
+                        for (let n = 1; n <= 9; n++) {
+                            html += `<span class="hint-num">${candidates.includes(n) ? n : ''}</span>`;
+                        }
+                        html += '</div>';
+                        cell.innerHTML = html;
                     } else {
-                        cell.classList.add('text-indigo-600', 'font-medium');
+                        cell.innerHTML = '';
                     }
 
-                    // 2. Calculate Relationships
-                    let isError = errors.has(`${r},${c}`);
-                    let isSelected = r === selR && c === selC;
-                    // Related cells: Same row, column, or 3x3 block
-                    let isRelated = selR !== -1 && (
-                        r === selR || 
-                        c === selC || 
-                        (Math.floor(r/3) === Math.floor(selR/3) && Math.floor(c/3) === Math.floor(selC/3))
-                    );
-                    let isSameVal = val !== 0 && val === selVal && !isSelected;
+                    // Typography styling
+                    if (isMistake) {
+                        cell.classList.add('bg-red-100', 'text-red-600', 'font-extrabold', 'ring-2', 'ring-inset', 'ring-red-400');
+                    } else if (isFixed) {
+                        cell.classList.add('text-slate-900', 'font-bold');
+                    } else if (val !== 0) {
+                        cell.classList.add('text-indigo-600', 'font-semibold');
+                    }
 
-                    // 3. Apply Background/Highlight Colors (Priority Order)
-                    if (isError) {
-                        // Error overrides normal font colors
-                        cell.classList.remove('text-indigo-600', 'text-slate-900');
-                        cell.classList.add('bg-red-100', 'text-red-600');
+                    // Selection & relationship highlighting (only if not a mistake)
+                    const isSelected = r === selR && c === selC;
+                    const isRelated = selR !== -1 && (
+                        r === selR ||
+                        c === selC ||
+                        (Math.floor(r / 3) === Math.floor(selR / 3) && Math.floor(c / 3) === Math.floor(selC / 3))
+                    );
+                    const isSameVal = val !== 0 && val === selVal && !isSelected;
+
+                    if (!isMistake) {
+                        if (isSelected) {
+                            cell.classList.add('bg-indigo-200');
+                        } else if (isSameVal) {
+                            cell.classList.add('bg-indigo-100');
+                        } else if (isRelated) {
+                            cell.classList.add('bg-slate-100');
+                        }
                     } else if (isSelected) {
-                        cell.classList.add('bg-indigo-200');
-                    } else if (isSameVal) {
-                        cell.classList.add('bg-indigo-100'); // Highlight identical numbers across board
-                    } else if (isRelated) {
-                        cell.classList.add('bg-slate-100'); // Light highlight for row/col/box context
+                        // Slightly stronger red highlight when a mistake cell is selected
+                        cell.classList.remove('bg-red-100');
+                        cell.classList.add('bg-red-200');
                     }
                 }
             }
+
             updateNumpadVisuals();
         }
 
-        // Crosses out numbers on the numpad that are fully placed (9 times)
+        /**
+         * Tracks how many times each digit (1-9) is correctly placed (matching solution).
+         * Crosses out and dims any digit that has all 9 instances correctly placed.
+         */
         function updateNumpadVisuals() {
-            let counts = {1:0, 2:0, 3:0, 4:0, 5:0, 6:0, 7:0, 8:0, 9:0};
+            const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 };
+
             for (let r = 0; r < 9; r++) {
                 for (let c = 0; c < 9; c++) {
-                    let val = board[r][c];
-                    if (val !== 0) counts[val]++;
+                    const val = board[r][c];
+                    if (val !== 0 && val === solution[r][c]) {
+                        counts[val]++;
+                    }
                 }
             }
+
             for (let i = 1; i <= 9; i++) {
-                let btn = document.getElementById(`numpad-btn-${i}`);
-                if (btn) {
-                    if (counts[i] >= 9) {
-                        btn.classList.add('line-through', 'opacity-40', 'bg-slate-50', 'text-slate-400');
-                        btn.classList.remove('bg-white', 'text-slate-800', 'hover:bg-indigo-50');
-                    } else {
-                        btn.classList.remove('line-through', 'opacity-40', 'bg-slate-50', 'text-slate-400');
-                        btn.classList.add('bg-white', 'text-slate-800', 'hover:bg-indigo-50');
-                    }
+                const btn = document.getElementById(`numpad-btn-${i}`);
+                if (!btn) continue;
+
+                if (counts[i] >= 9) {
+                    btn.classList.add('line-through', 'opacity-40', 'bg-slate-100', 'text-slate-400', 'border-slate-200');
+                    btn.classList.remove('bg-white', 'text-slate-800', 'hover:bg-indigo-50');
+                    btn.title = `${i} completed`;
+                } else {
+                    btn.classList.remove('line-through', 'opacity-40', 'bg-slate-100', 'text-slate-400');
+                    btn.classList.add('bg-white', 'text-slate-800', 'hover:bg-indigo-50');
+                    btn.title = `Enter ${i}`;
                 }
             }
         }
 
-        // Analyzes the current board to find conflicting numbers in rows, cols, and 3x3 boxes.
-        function getErrors() {
-            let errors = new Set();
-            for (let r = 0; r < 9; r++) {
-                for (let c = 0; c < 9; c++) {
-                    let val = board[r][c];
-                    if (val === 0) continue;
-                    
-                    // Check Row
-                    for (let i = 0; i < 9; i++) {
-                        if (i !== c && board[r][i] === val) errors.add(`${r},${c}`);
-                    }
-                    
-                    // Check Column
-                    for (let i = 0; i < 9; i++) {
-                        if (i !== r && board[i][c] === val) errors.add(`${r},${c}`);
-                    }
-                    
-                    // Check 3x3 Box
-                    let boxR = Math.floor(r / 3) * 3;
-                    let boxC = Math.floor(c / 3) * 3;
-                    for (let i = 0; i < 3; i++) {
-                        for (let j = 0; j < 3; j++) {
-                            let br = boxR + i;
-                            let bc = boxC + j;
-                            if ((br !== r || bc !== c) && board[br][bc] === val) {
-                                errors.add(`${r},${c}`);
-                            }
-                        }
-                    }
-                }
+        // --- MISTAKE FEEDBACK ---
+        function showMistakeFeedback(r, c) {
+            mistakes++;
+            document.getElementById('mistake-count').textContent = mistakes;
+
+            // Shake the specific cell
+            const gridEl = document.getElementById('grid');
+            const cell = gridEl.children[r * 9 + c];
+            if (cell) {
+                cell.classList.remove('animate-shake');
+                void cell.offsetWidth;
+                cell.classList.add('animate-shake');
+                setTimeout(() => cell.classList.remove('animate-shake'), 380);
             }
-            return errors;
+
+            // Show non-blocking toast badge
+            const toast = document.getElementById('mistake-toast');
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                hideMistakeToast();
+            }, 1800);
         }
 
-        // Checks if a row, col, or box is fully completed and valid, then plays flash animation
+        function hideMistakeToast() {
+            const toast = document.getElementById('mistake-toast');
+            toast.classList.remove('opacity-100');
+            toast.classList.add('opacity-0');
+        }
+
+        // --- LIGHT BLUE COMPLETION FLASH ---
         function checkAndFlashCompleted(r, c) {
             const gridEl = document.getElementById('grid');
             const cells = gridEl.children;
-            let flashCells = new Set();
-            const errors = getErrors();
+            const flashIndices = [];
 
             // Check Row
             let rowComplete = true;
             for (let i = 0; i < 9; i++) {
-                if (board[r][i] === 0 || errors.has(`${r},${i}`)) { rowComplete = false; break; }
+                if (board[r][i] !== solution[r][i]) {
+                    rowComplete = false;
+                    break;
+                }
             }
             if (rowComplete) {
-                for (let i = 0; i < 9; i++) flashCells.add(r * 9 + i);
+                for (let i = 0; i < 9; i++) flashIndices.push(r * 9 + i);
             }
 
             // Check Column
             let colComplete = true;
             for (let i = 0; i < 9; i++) {
-                if (board[i][c] === 0 || errors.has(`${i},${c}`)) { colComplete = false; break; }
+                if (board[i][c] !== solution[i][c]) {
+                    colComplete = false;
+                    break;
+                }
             }
             if (colComplete) {
-                for (let i = 0; i < 9; i++) flashCells.add(i * 9 + c);
+                for (let i = 0; i < 9; i++) flashIndices.push(i * 9 + c);
             }
 
             // Check 3x3 Box
             let boxComplete = true;
-            let boxR = Math.floor(r / 3) * 3;
-            let boxC = Math.floor(c / 3) * 3;
+            const boxR = Math.floor(r / 3) * 3;
+            const boxC = Math.floor(c / 3) * 3;
             for (let i = 0; i < 3; i++) {
                 for (let j = 0; j < 3; j++) {
-                    let br = boxR + i;
-                    let bc = boxC + j;
-                    if (board[br][bc] === 0 || errors.has(`${br},${bc}`)) { boxComplete = false; break; }
+                    if (board[boxR + i][boxC + j] !== solution[boxR + i][boxC + j]) {
+                        boxComplete = false;
+                        break;
+                    }
                 }
             }
             if (boxComplete) {
                 for (let i = 0; i < 3; i++) {
                     for (let j = 0; j < 3; j++) {
-                        flashCells.add((boxR + i) * 9 + (boxC + j));
+                        flashIndices.push((boxR + i) * 9 + (boxC + j));
                     }
                 }
             }
 
-            // Apply animation
-            flashCells.forEach(index => {
-                let cell = cells[index];
-                cell.classList.remove('animate-flash');
-                void cell.offsetWidth; // Trigger reflow to restart animation
-                cell.classList.add('animate-flash');
-                
+            // Deduplicate and apply gentle cascading light blue flash
+            const uniqueIndices = [...new Set(flashIndices)];
+            uniqueIndices.forEach((idx, order) => {
+                const cell = cells[idx];
+                if (!cell) return;
                 setTimeout(() => {
-                    cell.classList.remove('animate-flash');
-                }, 600);
+                    cell.classList.remove('animate-flash-blue');
+                    void cell.offsetWidth;
+                    cell.classList.add('animate-flash-blue');
+                    setTimeout(() => {
+                        cell.classList.remove('animate-flash-blue');
+                    }, 760);
+                }, order * 22);
             });
         }
 
-        // --- INPUT HANDLING ---
+        // --- INPUT & UNDO HANDLING ---
         function handleInput(val) {
             if (isGameWon || !selectedCell) return;
-            const {r, c} = selectedCell;
-            
-            // Cannot edit initial fixed puzzle cells
-            if (initialBoard[r][c] !== 0) return; 
+            const { r, c } = selectedCell;
 
-            if (val === 'clear') {
-                board[r][c] = 0;
-                updateGridVisuals();
-            } else {
-                board[r][c] = parseInt(val);
-                updateGridVisuals();
-                checkAndFlashCompleted(r, c);
+            // Fixed given cells cannot be modified
+            if (initialBoard[r][c] !== 0) return;
+
+            const prevVal = board[r][c];
+            const newVal = val === 'clear' ? 0 : parseInt(val, 10);
+
+            if (prevVal === newVal) return;
+
+            // Record move for Undo
+            history.push({ r, c, prevVal });
+            board[r][c] = newVal;
+
+            updateGridVisuals();
+
+            if (newVal !== 0) {
+                if (newVal !== solution[r][c]) {
+                    // Immediate mistake check against solution
+                    showMistakeFeedback(r, c);
+                } else {
+                    // Correct entry: check for row/col/box completion flash
+                    checkAndFlashCompleted(r, c);
+                    checkWinCondition();
+                }
             }
-
-            checkWinCondition();
         }
 
-        // Keyboard support for desktop users
+        function handleUndo() {
+            if (isGameWon || history.length === 0) return;
+            const lastMove = history.pop();
+            board[lastMove.r][lastMove.c] = lastMove.prevVal;
+            selectedCell = { r: lastMove.r, c: lastMove.c };
+            updateGridVisuals();
+        }
+
+        // Desktop Keyboard Support
         document.addEventListener('keydown', (e) => {
-            if (isGameWon || !selectedCell) return;
-            
+            if (isGameWon) return;
+
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+                e.preventDefault();
+                handleUndo();
+                return;
+            }
+
+            if (!selectedCell) return;
             const key = e.key;
-            
-            // Number input
+
             if (key >= '1' && key <= '9') {
                 handleInput(key);
-            } 
-            // Clearing
-            else if (key === 'Backspace' || key === 'Delete') {
+            } else if (key === 'Backspace' || key === 'Delete') {
                 handleInput('clear');
-            } 
-            // Navigation
-            else if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(key)) {
-                e.preventDefault(); // Prevent page scrolling
-                let {r, c} = selectedCell;
+            } else if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(key)) {
+                e.preventDefault();
+                let { r, c } = selectedCell;
                 if (key === 'ArrowUp') r = Math.max(0, r - 1);
                 if (key === 'ArrowDown') r = Math.min(8, r + 1);
                 if (key === 'ArrowLeft') c = Math.max(0, c - 1);
                 if (key === 'ArrowRight') c = Math.min(8, c + 1);
-                selectedCell = {r, c};
+                selectedCell = { r, c };
                 updateGridVisuals();
             }
         });
 
-        // --- WIN LOGIC ---
+        // --- WIN CONDITION & MONCHHICHI CELEBRATION ---
         function checkWinCondition() {
-            // Check if board is full
-            let isFull = true;
             for (let r = 0; r < 9; r++) {
                 for (let c = 0; c < 9; c++) {
-                    if (board[r][c] === 0) {
-                        isFull = false;
-                        break;
-                    }
+                    if (board[r][c] !== solution[r][c]) return;
                 }
             }
-            
-            // If full and perfectly valid, trigger win
-            if (isFull && getErrors().size === 0) {
-                isGameWon = true;
-                selectedCell = null;
-                updateGridVisuals();
-                setTimeout(() => {
-                    document.getElementById('win-overlay').classList.remove('hidden');
-                }, 300);
+
+            isGameWon = true;
+            selectedCell = null;
+            if (timerInterval) clearInterval(timerInterval);
+            updateGridVisuals();
+
+            document.getElementById('win-summary').textContent =
+                `Time: ${formatTime(secondsElapsed)} • Mistakes: ${mistakes}`;
+
+            spawnConfetti();
+            setTimeout(() => {
+                document.getElementById('win-overlay').classList.remove('hidden');
+            }, 450);
+        }
+
+        function closeWinOverlay() {
+            document.getElementById('win-overlay').classList.add('hidden');
+        }
+
+        function spawnConfetti() {
+            const container = document.getElementById('confetti-layer');
+            container.innerHTML = '';
+            const colors = ['#38bdf8', '#f472b6', '#fbbf24', '#34d399', '#a78bfa', '#fb923c'];
+
+            for (let i = 0; i < 28; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.left = `${Math.random() * 100}%`;
+                piece.style.backgroundColor = colors[i % colors.length];
+                piece.style.animationDelay = `${Math.random() * 2}s`;
+                piece.style.animationDuration = `${1.8 + Math.random() * 1.4}s`;
+                container.appendChild(piece);
             }
         }
 
-        // Initialize App on load
+        // Initialize App on Load
         window.onload = () => {
             buildNumpad();
             initGame();
-            
-            // Handle difficulty change smoothly
+
             document.getElementById('difficulty').addEventListener('change', () => {
                 initGame();
             });
