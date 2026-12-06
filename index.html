@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Modern Sudoku</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Phosphor Icons for crisp, modern UI icons -->
+    <!-- Phosphor Icons for crisp UI icons -->
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -17,13 +17,13 @@
 
         /* 
          * Sudoku 9x9 Grid System
-         * Uses CSS Grid and nth-child rules for crisp 3x3 subgrid borders.
+         * Crisp 3x3 subgrid borders via nth-child rules
          */
         .sudoku-grid {
             display: grid;
             grid-template-columns: repeat(9, 1fr);
-            border: 2.5px solid #1e293b; /* slate-800 */
-            background-color: #cbd5e1;   /* subtle inner cell dividers */
+            border: 2.5px solid #1e293b;
+            background-color: #cbd5e1;
             gap: 1px;
         }
 
@@ -39,18 +39,17 @@
         }
 
         /* Thick right border for 3rd and 6th columns */
-        .cell:nth-child(9n+3), 
+        .cell:nth-child(9n+3),
         .cell:nth-child(9n+6) {
             border-right: 2.5px solid #1e293b;
         }
 
-        /* Thick bottom border for 3rd and 6th rows (cells 19-27 and 46-54) */
+        /* Thick bottom border for 3rd and 6th rows */
         .cell:nth-child(n+19):nth-child(-n+27),
         .cell:nth-child(n+46):nth-child(-n+54) {
             border-bottom: 2.5px solid #1e293b;
         }
 
-        /* Prevent double-tap zoom on touch devices */
         button, .cell {
             touch-action: manipulation;
         }
@@ -73,10 +72,10 @@
             font-size: clamp(7px, 2vw, 10px);
             line-height: 1;
             font-weight: 700;
-            color: #fb923c; /* light orange (orange-400) */
+            color: #f97316; /* vibrant light orange */
         }
 
-        /* Horizontal Shake Animation for Mistake Entries */
+        /* Mistake Horizontal Shake */
         @keyframes shakeMistake {
             0%, 100% { transform: translateX(0); }
             20% { transform: translateX(-4px); }
@@ -88,41 +87,49 @@
             animation: shakeMistake 0.35s ease-in-out;
         }
 
-        /* Light Blue Completion Flash Animation */
-        @keyframes flashLightBlue {
+        /* Vibrant Blue Completion Flash */
+        @keyframes flashVibrantBlue {
             0% {
-                background-color: #e0f2fe !important;
+                background-color: #dbeafe !important;
+                color: #1d4ed8 !important;
                 transform: scale(1);
+                box-shadow: none;
             }
             35% {
-                background-color: #38bdf8 !important;
-                color: #0c4a6e !important;
-                transform: scale(1.04);
-                z-index: 5;
+                background-color: #2563eb !important;
+                color: #ffffff !important;
+                transform: scale(1.07);
+                box-shadow: 0 0 14px rgba(59, 130, 246, 0.8);
+                z-index: 10;
             }
-            70% {
-                background-color: #bae6fd !important;
-                transform: scale(1);
+            65% {
+                background-color: #3b82f6 !important;
+                color: #ffffff !important;
+                transform: scale(1.03);
+                box-shadow: 0 0 10px rgba(96, 165, 250, 0.7);
+                z-index: 10;
             }
             100% {
-                background-color: #e0f2fe !important;
+                background-color: #dbeafe !important;
+                color: #1e40af !important;
                 transform: scale(1);
+                box-shadow: none;
             }
         }
         .animate-flash-blue {
-            animation: flashLightBlue 0.75s ease-out forwards;
+            animation: flashVibrantBlue 0.8s ease-out forwards;
         }
 
-        /* Pop-in for Celebration Overlay */
+        /* Modal Pop-In */
         @keyframes popIn {
             0% { transform: scale(0.88); opacity: 0; }
             100% { transform: scale(1); opacity: 1; }
         }
         .animate-pop-in {
-            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            animation: popIn 0.32s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
         }
 
-        /* Monchhichi Dancing Animations */
+        /* Celebration Character Keyframes */
         @keyframes monchhichiBounceLeft {
             0%, 100% { transform: translateY(0) rotate(-4deg); }
             25% { transform: translateY(-10px) rotate(3deg); }
@@ -143,35 +150,77 @@
             0%, 100% { transform: rotate(0deg); }
             50% { transform: rotate(28deg); }
         }
+        @keyframes clapLeft {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            50% { transform: translateX(7px) rotate(10deg); }
+        }
+        @keyframes clapRight {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            50% { transform: translateX(-7px) rotate(-10deg); }
+        }
+        @keyframes sparkPulse {
+            0%, 100% { transform: scale(0.55); opacity: 0.25; }
+            50% { transform: scale(1.25); opacity: 1; }
+        }
+        @keyframes highFiveLeft {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            45% { transform: translate(8px, -10px) rotate(6deg); }
+            60% { transform: translate(6px, -8px) rotate(4deg); }
+        }
+        @keyframes highFiveRight {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            45% { transform: translate(-8px, -10px) rotate(-6deg); }
+            60% { transform: translate(-6px, -8px) rotate(-4deg); }
+        }
+        @keyframes kissLeanLeft {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            50% { transform: translateX(7px) rotate(5deg); }
+        }
+        @keyframes kissLeanRight {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            50% { transform: translateX(-7px) rotate(-5deg); }
+        }
+        @keyframes hugSway {
+            0%, 100% { transform: rotate(-3deg) scale(1); }
+            50% { transform: rotate(3deg) scale(1.03); }
+        }
+        @keyframes piggyGrooveLeft {
+            0%, 100% { transform: translateY(0) rotate(-5deg) scale(1, 1); }
+            25% { transform: translateY(-11px) rotate(4deg) scale(0.97, 1.04); }
+            50% { transform: translateY(0) rotate(5deg) scale(1.04, 0.96); }
+            75% { transform: translateY(-9px) rotate(-4deg) scale(0.98, 1.03); }
+        }
+        @keyframes piggyGrooveRight {
+            0%, 100% { transform: translateY(0) rotate(5deg) scale(1, 1); }
+            25% { transform: translateY(-9px) rotate(-4deg) scale(0.98, 1.03); }
+            50% { transform: translateY(0) rotate(-5deg) scale(1.04, 0.96); }
+            75% { transform: translateY(-11px) rotate(4deg) scale(0.97, 1.04); }
+        }
         @keyframes floatHeart {
             0% { transform: translateY(10px) scale(0.7); opacity: 0; }
             30% { opacity: 1; }
-            100% { transform: translateY(-38px) scale(1.15); opacity: 0; }
+            100% { transform: translateY(-34px) scale(1.15); opacity: 0; }
         }
         @keyframes confettiFall {
             0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
-            100% { transform: translateY(260px) rotate(360deg); opacity: 0; }
+            100% { transform: translateY(360px) rotate(360deg); opacity: 0; }
         }
 
-        .dance-boy {
-            animation: monchhichiBounceLeft 0.9s ease-in-out infinite;
-            transform-origin: bottom center;
-        }
-        .dance-girl {
-            animation: monchhichiBounceRight 0.9s ease-in-out infinite;
-            transform-origin: bottom center;
-        }
-        .wave-arm-l {
-            animation: armWaveLeft 0.45s ease-in-out infinite;
-            transform-origin: 42px 86px;
-        }
-        .wave-arm-r {
-            animation: armWaveRight 0.45s ease-in-out infinite;
-            transform-origin: 98px 86px;
-        }
-        .float-item {
-            animation: floatHeart 1.8s ease-out infinite;
-        }
+        .dance-boy { animation: monchhichiBounceLeft 0.9s ease-in-out infinite; transform-origin: bottom center; }
+        .dance-girl { animation: monchhichiBounceRight 0.9s ease-in-out infinite; transform-origin: bottom center; }
+        .wave-arm-l { animation: armWaveLeft 0.45s ease-in-out infinite; transform-origin: 42px 86px; }
+        .wave-arm-r { animation: armWaveRight 0.45s ease-in-out infinite; transform-origin: 98px 86px; }
+        .clap-arm-l { animation: clapLeft 0.4s ease-in-out infinite; transform-origin: 50px 100px; }
+        .clap-arm-r { animation: clapRight 0.4s ease-in-out infinite; transform-origin: 90px 100px; }
+        .spark-pulse { animation: sparkPulse 0.45s ease-in-out infinite; transform-origin: center; }
+        .highfive-boy { animation: highFiveLeft 0.95s ease-in-out infinite; transform-origin: bottom center; }
+        .highfive-girl { animation: highFiveRight 0.95s ease-in-out infinite; transform-origin: bottom center; }
+        .kiss-boy { animation: kissLeanLeft 1.4s ease-in-out infinite; transform-origin: bottom center; }
+        .kiss-girl { animation: kissLeanRight 1.4s ease-in-out infinite; transform-origin: bottom center; }
+        .hug-group { animation: hugSway 1.6s ease-in-out infinite; transform-origin: bottom center; }
+        .piggy-left { animation: piggyGrooveLeft 0.85s ease-in-out infinite; transform-origin: bottom center; }
+        .piggy-right { animation: piggyGrooveRight 0.85s ease-in-out infinite; transform-origin: bottom center; }
+        .float-item { animation: floatHeart 1.8s ease-out infinite; }
         .confetti-piece {
             position: absolute;
             width: 8px;
@@ -182,232 +231,137 @@
         }
     </style>
 </head>
-<body class="bg-slate-50 min-h-screen flex flex-col text-slate-800 selection:bg-indigo-100">
+<body class="bg-slate-50 min-h-screen flex flex-col items-center text-slate-800 selection:bg-indigo-100 py-4 px-3 sm:px-4">
 
-    <!-- Header Bar -->
-    <header class="w-full max-w-md mx-auto pt-4 px-4 flex flex-col gap-2">
-        <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <div class="w-9 h-9 bg-indigo-600 text-white rounded-xl flex items-center justify-center shadow-sm">
-                    <i class="ph-fill ph-grid-nine text-xl"></i>
+    <!-- Main Centered App Container -->
+    <div class="w-full max-w-[460px] flex flex-col gap-3">
+
+        <!-- Header Bar -->
+        <header class="flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="w-9 h-9 bg-indigo-600 text-white rounded-xl flex items-center justify-center shadow-sm">
+                        <i class="ph-fill ph-grid-nine text-xl"></i>
+                    </div>
+                    <h1 class="text-xl font-extrabold tracking-tight text-slate-900">Sudoku</h1>
                 </div>
-                <h1 class="text-xl font-extrabold tracking-tight text-slate-900">Sudoku</h1>
-            </div>
-            <div class="flex items-center gap-2">
-                <select id="difficulty" class="bg-white border border-slate-300 text-slate-700 text-xs sm:text-sm font-medium rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 px-2.5 py-1.5 shadow-sm outline-none cursor-pointer">
-                    <option value="32">Easy</option>
-                    <option value="44" selected>Medium</option>
-                    <option value="54">Hard</option>
-                </select>
-                <button id="new-game-btn" onclick="initGame()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg shadow-sm transition-colors active:scale-95 flex items-center gap-1" title="Start New Game">
-                    <i class="ph ph-plus-circle text-base"></i>
-                    <span>New</span>
-                </button>
-            </div>
-        </div>
 
-        <!-- Stats & Mistake Feedback Row -->
-        <div class="flex items-center justify-between bg-white px-3.5 py-2 rounded-xl border border-slate-200 shadow-sm text-xs sm:text-sm">
-            <div class="flex items-center gap-1.5 font-semibold text-slate-600">
-                <i class="ph-fill ph-warning-circle text-red-500 text-base"></i>
-                <span>Mistakes:</span>
-                <span id="mistake-count" class="text-red-600 font-bold">0</span>
+                <div class="flex items-center gap-2">
+                    <!-- Discreet Trophy Preview Button for testing the 6 celebrations anytime -->
+                    <button onclick="openCelebrationPreview()" class="w-8 h-8 rounded-lg bg-white hover:bg-amber-50 text-amber-500 border border-slate-200 shadow-sm flex items-center justify-center transition-colors active:scale-95" title="Preview Celebrations">
+                        <i class="ph-fill ph-trophy text-base"></i>
+                    </button>
+
+                    <select id="difficulty" class="bg-white border border-slate-300 text-slate-700 text-xs sm:text-sm font-semibold rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 px-2.5 py-1.5 shadow-sm outline-none cursor-pointer">
+                        <option value="32">Easy</option>
+                        <option value="44" selected>Medium</option>
+                        <option value="54">Hard</option>
+                    </select>
+                </div>
             </div>
 
-            <!-- Subtle Non-Blocking Mistake Feedback Badge -->
-            <div id="mistake-toast" class="opacity-0 transition-opacity duration-200 bg-red-100 text-red-700 border border-red-200 px-2.5 py-0.5 rounded-full text-xs font-semibold flex items-center gap-1 pointer-events-none">
-                <i class="ph-bold ph-x-circle"></i>
-                <span>Incorrect! Try again</span>
-            </div>
+            <!-- Compact Stats & Mistake Feedback Row -->
+            <div class="flex items-center justify-between bg-white px-3.5 py-2 rounded-xl border border-slate-200 shadow-sm text-xs sm:text-sm">
+                <div class="flex items-center gap-1.5 font-semibold text-slate-600">
+                    <i class="ph-fill ph-warning-circle text-red-500 text-base"></i>
+                    <span>Mistakes:</span>
+                    <span id="mistake-count" class="text-red-600 font-bold">0</span>
+                </div>
 
-            <div class="flex items-center gap-1.5 font-semibold text-slate-600">
-                <i class="ph-fill ph-clock text-indigo-500 text-base"></i>
-                <span id="timer-display" class="font-mono text-slate-800">00:00</span>
-            </div>
-        </div>
-    </header>
+                <!-- Non-shifting Mistake Toast -->
+                <div id="mistake-toast" class="opacity-0 transition-opacity duration-200 bg-red-100 text-red-700 border border-red-200 px-2.5 py-0.5 rounded-full text-xs font-semibold flex items-center gap-1 pointer-events-none">
+                    <i class="ph-bold ph-x-circle"></i>
+                    <span>Incorrect! Try again</span>
+                </div>
 
-    <!-- Main Game Area -->
-    <main class="flex-grow flex flex-col items-center w-full max-w-md mx-auto px-4 pt-3 pb-5">
-        
-        <!-- Game Board Container -->
-        <div class="w-full bg-white p-1.5 sm:p-2 rounded-2xl shadow-lg border border-slate-200 mb-3 relative">
+                <div class="flex items-center gap-1.5 font-semibold text-slate-600">
+                    <i class="ph-fill ph-clock text-indigo-500 text-base"></i>
+                    <span id="timer-display" class="font-mono text-slate-800">00:00</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- 9x9 Sudoku Board -->
+        <section class="w-full bg-white p-1.5 sm:p-2 rounded-2xl shadow-md border border-slate-200">
             <div id="grid" class="sudoku-grid w-full rounded-md overflow-hidden">
                 <!-- 81 Sudoku cells injected via JS -->
             </div>
+        </section>
 
-            <!-- Dancing Monchhichi Couple Celebration Overlay -->
-            <div id="win-overlay" class="hidden absolute inset-0 bg-sky-50/95 backdrop-blur-sm z-20 flex flex-col items-center justify-center rounded-2xl animate-pop-in overflow-hidden p-4">
-                <!-- Confetti Container -->
-                <div id="confetti-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+        <!-- Bottom Area 1: Action Toolbar (4 crisp icon + label buttons) -->
+        <section class="grid grid-cols-4 gap-2 w-full" aria-label="Game Actions">
+            <button id="undo-btn" onclick="handleUndo()" class="bg-white hover:bg-slate-100 text-slate-700 font-semibold py-2.5 px-2 rounded-xl shadow-sm border border-slate-200 active:scale-95 transition-all flex flex-col items-center justify-center gap-0.5">
+                <i class="ph-bold ph-arrow-u-up-left text-lg text-slate-600"></i>
+                <span class="text-xs">Undo</span>
+            </button>
 
-                <!-- Close Button to admire the completed board -->
-                <button onclick="closeWinOverlay()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-slate-500 hover:text-slate-800 shadow-sm border border-slate-200 flex items-center justify-center transition-colors z-30" title="Close overlay">
-                    <i class="ph-bold ph-x text-base"></i>
-                </button>
+            <button id="erase-btn" onclick="handleInput('clear')" class="bg-white hover:bg-red-50 text-slate-700 hover:text-red-600 font-semibold py-2.5 px-2 rounded-xl shadow-sm border border-slate-200 active:scale-95 transition-all flex flex-col items-center justify-center gap-0.5">
+                <i class="ph-bold ph-eraser text-lg text-red-500"></i>
+                <span class="text-xs">Erase</span>
+            </button>
 
-                <div class="relative z-10 flex flex-col items-center text-center w-full max-w-xs">
-                    <!-- Floating Hearts & Music Notes -->
-                    <div class="relative w-full h-10 mb-1 flex items-center justify-center gap-6 pointer-events-none">
-                        <span class="float-item text-pink-500 text-xl" style="animation-delay: 0s;">♪</span>
-                        <span class="float-item text-rose-500 text-2xl" style="animation-delay: 0.4s;">♥</span>
-                        <span class="float-item text-amber-400 text-xl" style="animation-delay: 0.8s;">✦</span>
-                        <span class="float-item text-sky-500 text-xl" style="animation-delay: 1.1s;">♫</span>
-                        <span class="float-item text-pink-400 text-lg" style="animation-delay: 1.4s;">♥</span>
-                    </div>
+            <button id="hint-toggle-btn" onclick="toggleHints()" class="bg-white hover:bg-orange-50 text-slate-700 font-semibold py-2.5 px-2 rounded-xl shadow-sm border border-slate-200 active:scale-95 transition-all flex flex-col items-center justify-center gap-0.5">
+                <i class="ph-fill ph-lightbulb text-lg text-orange-400"></i>
+                <span id="hint-btn-label" class="text-xs">Hint: OFF</span>
+            </button>
 
-                    <!-- Dancing Monchhichi Couple SVGs -->
-                    <div class="flex items-end justify-center gap-2 mb-3">
-                        <!-- Boy Monchhichi -->
-                        <svg viewBox="0 0 140 165" class="w-32 h-36 sm:w-36 sm:h-40 dance-boy drop-shadow-md" aria-label="Dancing Boy Monchhichi">
-                            <!-- Ears -->
-                            <circle cx="28" cy="54" r="14" fill="#7c4724"/>
-                            <circle cx="28" cy="54" r="8" fill="#fcd5b5"/>
-                            <circle cx="112" cy="54" r="14" fill="#7c4724"/>
-                            <circle cx="112" cy="54" r="8" fill="#fcd5b5"/>
-                            <!-- Fluffy Head Fur -->
-                            <circle cx="70" cy="56" r="40" fill="#7c4724"/>
-                            <circle cx="48" cy="24" r="12" fill="#7c4724"/>
-                            <circle cx="70" cy="18" r="14" fill="#7c4724"/>
-                            <circle cx="92" cy="24" r="12" fill="#7c4724"/>
-                            <!-- Peach Face -->
-                            <ellipse cx="70" cy="61" rx="28" ry="23" fill="#fde2c8"/>
-                            <!-- Hair Tuft on Forehead -->
-                            <path d="M56 38 Q70 48 84 38 Q75 32 70 36 Q65 32 56 38 Z" fill="#7c4724"/>
-                            <!-- Eyes with Highlights -->
-                            <circle cx="57" cy="57" r="5" fill="#1e1b18"/>
-                            <circle cx="55.5" cy="55" r="1.8" fill="#ffffff"/>
-                            <circle cx="83" cy="57" r="5" fill="#1e1b18"/>
-                            <circle cx="81.5" cy="55" r="1.8" fill="#ffffff"/>
-                            <!-- Rosy Cheeks & Freckles -->
-                            <ellipse cx="49" cy="66" rx="5.5" ry="3.5" fill="#fca5a5" opacity="0.8"/>
-                            <ellipse cx="91" cy="66" rx="5.5" ry="3.5" fill="#fca5a5" opacity="0.8"/>
-                            <circle cx="48" cy="65" r="0.9" fill="#b45309"/>
-                            <circle cx="51" cy="67" r="0.9" fill="#b45309"/>
-                            <circle cx="89" cy="67" r="0.9" fill="#b45309"/>
-                            <circle cx="92" cy="65" r="0.9" fill="#b45309"/>
-                            <!-- Cute Nose & Happy Smile -->
-                            <ellipse cx="70" cy="64" rx="2.5" ry="1.8" fill="#7c4724"/>
-                            <path d="M62 71 Q70 79 78 71" fill="none" stroke="#7c4724" stroke-width="2.5" stroke-linecap="round"/>
-                            <!-- Body -->
-                            <ellipse cx="70" cy="116" rx="30" ry="32" fill="#7c4724"/>
-                            <!-- Waving Left Arm -->
-                            <g class="wave-arm-l">
-                                <path d="M44 96 Q24 84 22 68" fill="none" stroke="#7c4724" stroke-width="14" stroke-linecap="round"/>
-                                <circle cx="22" cy="67" r="7.5" fill="#fde2c8"/>
-                            </g>
-                            <!-- Waving Right Arm -->
-                            <g class="wave-arm-r">
-                                <path d="M96 96 Q116 84 118 68" fill="none" stroke="#7c4724" stroke-width="14" stroke-linecap="round"/>
-                                <circle cx="118" cy="67" r="7.5" fill="#fde2c8"/>
-                            </g>
-                            <!-- Classic Red Bib -->
-                            <path d="M49 91 Q70 98 91 91 L87 115 Q70 124 53 115 Z" fill="#ef4444"/>
-                            <path d="M52 94 Q70 100 88 94" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="3 3"/>
-                            <text x="70" y="110" text-anchor="middle" fill="#ffffff" font-size="8" font-weight="800">M</text>
-                            <!-- Cute Feet -->
-                            <ellipse cx="53" cy="147" rx="11" ry="8" fill="#fde2c8"/>
-                            <ellipse cx="87" cy="147" rx="11" ry="8" fill="#fde2c8"/>
-                        </svg>
+            <button id="new-game-btn" onclick="initGame()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-2 rounded-xl shadow-sm active:scale-95 transition-all flex flex-col items-center justify-center gap-0.5">
+                <i class="ph-bold ph-plus-circle text-lg"></i>
+                <span class="text-xs">New Game</span>
+            </button>
+        </section>
 
-                        <!-- Girl Monchhichi -->
-                        <svg viewBox="0 0 140 165" class="w-32 h-36 sm:w-36 sm:h-40 dance-girl drop-shadow-md" aria-label="Dancing Girl Monchhichi">
-                            <!-- Cute Pigtails -->
-                            <circle cx="34" cy="22" r="13" fill="#7c4724"/>
-                            <circle cx="106" cy="22" r="13" fill="#7c4724"/>
-                            <!-- Pink Bows on Pigtails -->
-                            <path d="M36 27 L46 21 L44 33 Z M36 27 L27 21 L29 33 Z" fill="#ec4899"/>
-                            <circle cx="36" cy="27" r="3.5" fill="#db2777"/>
-                            <path d="M104 27 L94 21 L96 33 Z M104 27 L113 21 L111 33 Z" fill="#ec4899"/>
-                            <circle cx="104" cy="27" r="3.5" fill="#db2777"/>
-                            <!-- Ears -->
-                            <circle cx="28" cy="54" r="14" fill="#7c4724"/>
-                            <circle cx="28" cy="54" r="8" fill="#fcd5b5"/>
-                            <circle cx="112" cy="54" r="14" fill="#7c4724"/>
-                            <circle cx="112" cy="54" r="8" fill="#fcd5b5"/>
-                            <!-- Fluffy Head Fur -->
-                            <circle cx="70" cy="56" r="40" fill="#7c4724"/>
-                            <!-- Peach Face -->
-                            <ellipse cx="70" cy="61" rx="28" ry="23" fill="#fde2c8"/>
-                            <!-- Bangs -->
-                            <path d="M54 39 Q70 49 86 39 Q76 32 70 36 Q64 32 54 39 Z" fill="#7c4724"/>
-                            <!-- Eyes with Lashes & Highlights -->
-                            <circle cx="57" cy="57" r="5" fill="#1e1b18"/>
-                            <circle cx="55.5" cy="55" r="1.8" fill="#ffffff"/>
-                            <path d="M51 54 L47 51 M53 52 L50 49" stroke="#1e1b18" stroke-width="1.5" stroke-linecap="round"/>
-                            <circle cx="83" cy="57" r="5" fill="#1e1b18"/>
-                            <circle cx="81.5" cy="55" r="1.8" fill="#ffffff"/>
-                            <path d="M89 54 L93 51 M87 52 L90 49" stroke="#1e1b18" stroke-width="1.5" stroke-linecap="round"/>
-                            <!-- Rosy Cheeks & Freckles -->
-                            <ellipse cx="49" cy="66" rx="5.5" ry="3.5" fill="#f9a8d4" opacity="0.9"/>
-                            <ellipse cx="91" cy="66" rx="5.5" ry="3.5" fill="#f9a8d4" opacity="0.9"/>
-                            <circle cx="48" cy="65" r="0.9" fill="#b45309"/>
-                            <circle cx="51" cy="67" r="0.9" fill="#b45309"/>
-                            <circle cx="89" cy="67" r="0.9" fill="#b45309"/>
-                            <circle cx="92" cy="65" r="0.9" fill="#b45309"/>
-                            <!-- Cute Nose & Happy Smile -->
-                            <ellipse cx="70" cy="64" rx="2.5" ry="1.8" fill="#7c4724"/>
-                            <path d="M62 71 Q70 79 78 71" fill="none" stroke="#7c4724" stroke-width="2.5" stroke-linecap="round"/>
-                            <!-- Body -->
-                            <ellipse cx="70" cy="116" rx="30" ry="32" fill="#7c4724"/>
-                            <!-- Waving Left Arm -->
-                            <g class="wave-arm-l">
-                                <path d="M44 96 Q24 84 22 68" fill="none" stroke="#7c4724" stroke-width="14" stroke-linecap="round"/>
-                                <circle cx="22" cy="67" r="7.5" fill="#fde2c8"/>
-                            </g>
-                            <!-- Waving Right Arm -->
-                            <g class="wave-arm-r">
-                                <path d="M96 96 Q116 84 118 68" fill="none" stroke="#7c4724" stroke-width="14" stroke-linecap="round"/>
-                                <circle cx="118" cy="67" r="7.5" fill="#fde2c8"/>
-                            </g>
-                            <!-- Cute Pink Dress / Bib Accent -->
-                            <path d="M48 92 Q70 98 92 92 L98 128 Q70 136 42 128 Z" fill="#f472b6"/>
-                            <circle cx="70" cy="106" r="4" fill="#ffffff"/>
-                            <circle cx="58" cy="118" r="3" fill="#fbcfe8"/>
-                            <circle cx="82" cy="118" r="3" fill="#fbcfe8"/>
-                            <!-- Cute Feet -->
-                            <ellipse cx="53" cy="147" rx="11" ry="8" fill="#fde2c8"/>
-                            <ellipse cx="87" cy="147" rx="11" ry="8" fill="#fde2c8"/>
-                        </svg>
-                    </div>
+        <!-- Bottom Area 2: Tactile Number Pad (1–9) -->
+        <section class="w-full pb-2" aria-label="Number Pad">
+            <div id="numpad" class="grid grid-cols-9 gap-1 sm:gap-1.5 w-full">
+                <!-- Number buttons 1-9 injected via JS -->
+            </div>
+        </section>
 
-                    <h2 class="text-2xl font-extrabold text-slate-900 mb-1">Yay! Puzzle Solved!</h2>
-                    <p id="win-summary" class="text-sm font-medium text-slate-600 mb-4">Time: 00:00 • Mistakes: 0</p>
-                    <button onclick="initGame()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-6 rounded-xl shadow-md transition-all active:scale-95 flex items-center justify-center gap-2">
-                        <i class="ph-bold ph-sparkle"></i>
-                        <span>Play New Game</span>
+    </div>
+
+    <!-- Victory Celebration Modal Overlay (6 Animated SVG Styles) -->
+    <div id="win-overlay" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="relative w-full max-w-sm bg-sky-50 rounded-3xl shadow-2xl border border-sky-200 p-5 flex flex-col items-center text-center animate-pop-in overflow-hidden">
+            <!-- Confetti Layer -->
+            <div id="confetti-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+            <!-- Close Button -->
+            <button onclick="closeWinOverlay()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-slate-500 hover:text-slate-800 shadow-sm border border-slate-200 flex items-center justify-center transition-colors z-30" title="Close">
+                <i class="ph-bold ph-x text-base"></i>
+            </button>
+
+            <div class="relative z-10 flex flex-col items-center w-full">
+                <!-- Dynamic Animated SVG Stage -->
+                <div id="celebration-stage" class="w-full flex flex-col items-center justify-center mb-1 min-h-[175px]">
+                    <!-- Active celebration SVG injected via JS -->
+                </div>
+
+                <!-- Cheerful Style Caption Badge -->
+                <span id="celebration-caption" class="inline-block bg-white/95 text-indigo-700 border border-indigo-200 text-xs font-bold px-3 py-1 rounded-full shadow-sm mb-2">
+                    Monchhichi Dance Party!
+                </span>
+
+                <h2 id="win-title" class="text-2xl font-extrabold text-slate-900 mb-0.5">Yay! Puzzle Solved!</h2>
+                <p id="win-summary" class="text-sm font-medium text-slate-600 mb-4">Time: 00:00 • Mistakes: 0</p>
+
+                <div class="flex items-center gap-2 w-full">
+                    <button onclick="nextCelebration()" class="flex-1 bg-white hover:bg-amber-50 text-amber-700 border border-amber-300 font-bold py-2.5 px-3 rounded-xl shadow-sm transition-all active:scale-95 flex items-center justify-center gap-1 text-xs sm:text-sm">
+                        <span>Next Celebration ✨</span>
+                    </button>
+                    <button onclick="initGame()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-3 rounded-xl shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5 text-xs sm:text-sm">
+                        <i class="ph-bold ph-play-circle text-base"></i>
+                        <span>Play Again</span>
                     </button>
                 </div>
             </div>
         </div>
-
-        <!-- Controls Toolbar: Undo, Erase, Hint Toggle -->
-        <div class="grid grid-cols-3 gap-2 w-full mb-3">
-            <button id="undo-btn" onclick="handleUndo()" class="bg-white hover:bg-slate-100 text-slate-700 font-semibold py-2.5 px-3 rounded-xl shadow-sm border border-slate-200 active:scale-95 transition-all flex items-center justify-center gap-1.5 text-sm">
-                <i class="ph-bold ph-arrow-u-up-left text-lg text-slate-500"></i>
-                <span>Undo</span>
-            </button>
-            <button id="erase-btn" onclick="handleInput('clear')" class="bg-white hover:bg-red-50 text-slate-700 hover:text-red-600 font-semibold py-2.5 px-3 rounded-xl shadow-sm border border-slate-200 active:scale-95 transition-all flex items-center justify-center gap-1.5 text-sm">
-                <i class="ph-bold ph-eraser text-lg text-red-500"></i>
-                <span>Erase</span>
-            </button>
-            <button id="hint-toggle-btn" onclick="toggleHints()" class="bg-white hover:bg-orange-50 text-slate-700 font-semibold py-2.5 px-3 rounded-xl shadow-sm border border-slate-200 active:scale-95 transition-all flex items-center justify-center gap-1.5 text-sm">
-                <i class="ph-fill ph-lightbulb text-lg text-orange-400"></i>
-                <span id="hint-btn-label">Hint: OFF</span>
-            </button>
-        </div>
-
-        <!-- On-Screen Tactile Number Pad (1-9) -->
-        <div id="numpad" class="grid grid-cols-9 gap-1.5 w-full">
-            <!-- Number buttons 1-9 injected via JS -->
-        </div>
-
-    </main>
+    </div>
 
     <script>
         /**
          * SUDOKU GENERATOR (Backtracking Algorithm)
-         * Generates a complete valid 9x9 solution board, stores it, and removes K digits for the puzzle.
+         * Generates a complete valid 9x9 solution board, stores it, and removes K digits.
          */
         class SudokuGenerator {
             constructor(N, K) {
@@ -421,7 +375,6 @@
             generate() {
                 this.fillDiagonal();
                 this.fillRemaining(0, this.SRND);
-                // Save full valid solution before removing digits
                 this.solution = this.mat.map(row => [...row]);
                 this.removeKDigits();
             }
@@ -493,7 +446,6 @@
                     }
                 }
 
-                // Shuffle digits 1-9 for varied boards
                 const nums = [1, 2, 3, 4, 5, 6, 7, 8, 9].sort(() => Math.random() - 0.5);
                 for (let num of nums) {
                     if (this.checkIfSafe(i, j, num)) {
@@ -508,9 +460,9 @@
             removeKDigits() {
                 let count = this.K;
                 while (count !== 0) {
-                    let cellId = Math.floor(Math.random() * (this.N * this.N));
-                    let i = Math.floor(cellId / this.N);
-                    let j = cellId % this.N;
+                    const cellId = Math.floor(Math.random() * (this.N * this.N));
+                    const i = Math.floor(cellId / this.N);
+                    const j = cellId % this.N;
                     if (this.mat[i][j] !== 0) {
                         count--;
                         this.mat[i][j] = 0;
@@ -531,6 +483,344 @@
         let secondsElapsed = 0;
         let timerInterval = null;
         let toastTimeout = null;
+        let currentCelebrationIndex = -1;
+
+        // --- 6 ANIMATED SVG CELEBRATION STYLES ---
+        const CELEBRATION_STYLES = [
+            {
+                caption: 'Monchhichi Dance Party!',
+                render: () => `
+                    <div class="relative w-full h-7 flex items-center justify-center gap-6 pointer-events-none">
+                        <span class="float-item text-pink-500 text-lg" style="animation-delay: 0s;">♪</span>
+                        <span class="float-item text-rose-500 text-xl" style="animation-delay: 0.4s;">♥</span>
+                        <span class="float-item text-amber-400 text-lg" style="animation-delay: 0.8s;">✦</span>
+                        <span class="float-item text-blue-500 text-lg" style="animation-delay: 1.1s;">♫</span>
+                    </div>
+                    <div class="flex items-end justify-center gap-1">
+                        <!-- Boy Monchhichi -->
+                        <svg viewBox="0 0 140 165" class="w-32 h-36 dance-boy drop-shadow-md" aria-label="Dancing Boy Monchhichi">
+                            <circle cx="28" cy="54" r="14" fill="#7c4724"/><circle cx="28" cy="54" r="8" fill="#fcd5b5"/>
+                            <circle cx="112" cy="54" r="14" fill="#7c4724"/><circle cx="112" cy="54" r="8" fill="#fcd5b5"/>
+                            <circle cx="70" cy="56" r="40" fill="#7c4724"/>
+                            <circle cx="48" cy="24" r="12" fill="#7c4724"/><circle cx="70" cy="18" r="14" fill="#7c4724"/><circle cx="92" cy="24" r="12" fill="#7c4724"/>
+                            <ellipse cx="70" cy="61" rx="28" ry="23" fill="#fde2c8"/>
+                            <path d="M56 38 Q70 48 84 38 Q75 32 70 36 Q65 32 56 38 Z" fill="#7c4724"/>
+                            <circle cx="57" cy="57" r="5" fill="#1e1b18"/><circle cx="55.5" cy="55" r="1.8" fill="#fff"/>
+                            <circle cx="83" cy="57" r="5" fill="#1e1b18"/><circle cx="81.5" cy="55" r="1.8" fill="#fff"/>
+                            <ellipse cx="49" cy="66" rx="5.5" ry="3.5" fill="#fca5a5" opacity="0.85"/>
+                            <ellipse cx="91" cy="66" rx="5.5" ry="3.5" fill="#fca5a5" opacity="0.85"/>
+                            <circle cx="48" cy="65" r="0.9" fill="#b45309"/><circle cx="51" cy="67" r="0.9" fill="#b45309"/>
+                            <circle cx="89" cy="67" r="0.9" fill="#b45309"/><circle cx="92" cy="65" r="0.9" fill="#b45309"/>
+                            <ellipse cx="70" cy="64" rx="2.5" ry="1.8" fill="#7c4724"/>
+                            <path d="M62 71 Q70 79 78 71" fill="none" stroke="#7c4724" stroke-width="2.5" stroke-linecap="round"/>
+                            <ellipse cx="70" cy="116" rx="30" ry="32" fill="#7c4724"/>
+                            <g class="wave-arm-l"><path d="M44 96 Q24 84 22 68" fill="none" stroke="#7c4724" stroke-width="14" stroke-linecap="round"/><circle cx="22" cy="67" r="7.5" fill="#fde2c8"/></g>
+                            <g class="wave-arm-r"><path d="M96 96 Q116 84 118 68" fill="none" stroke="#7c4724" stroke-width="14" stroke-linecap="round"/><circle cx="118" cy="67" r="7.5" fill="#fde2c8"/></g>
+                            <path d="M49 91 Q70 98 91 91 L87 115 Q70 124 53 115 Z" fill="#ef4444"/>
+                            <text x="70" y="110" text-anchor="middle" fill="#ffffff" font-size="8" font-weight="800">M</text>
+                            <ellipse cx="53" cy="147" rx="11" ry="8" fill="#fde2c8"/><ellipse cx="87" cy="147" rx="11" ry="8" fill="#fde2c8"/>
+                        </svg>
+                        <!-- Girl Monchhichi -->
+                        <svg viewBox="0 0 140 165" class="w-32 h-36 dance-girl drop-shadow-md" aria-label="Dancing Girl Monchhichi">
+                            <circle cx="34" cy="22" r="13" fill="#7c4724"/><circle cx="106" cy="22" r="13" fill="#7c4724"/>
+                            <path d="M36 27 L46 21 L44 33 Z M36 27 L27 21 L29 33 Z" fill="#ec4899"/><circle cx="36" cy="27" r="3.5" fill="#db2777"/>
+                            <path d="M104 27 L94 21 L96 33 Z M104 27 L113 21 L111 33 Z" fill="#ec4899"/><circle cx="104" cy="27" r="3.5" fill="#db2777"/>
+                            <circle cx="28" cy="54" r="14" fill="#7c4724"/><circle cx="28" cy="54" r="8" fill="#fcd5b5"/>
+                            <circle cx="112" cy="54" r="14" fill="#7c4724"/><circle cx="112" cy="54" r="8" fill="#fcd5b5"/>
+                            <circle cx="70" cy="56" r="40" fill="#7c4724"/>
+                            <ellipse cx="70" cy="61" rx="28" ry="23" fill="#fde2c8"/>
+                            <path d="M54 39 Q70 49 86 39 Q76 32 70 36 Q64 32 54 39 Z" fill="#7c4724"/>
+                            <circle cx="57" cy="57" r="5" fill="#1e1b18"/><circle cx="55.5" cy="55" r="1.8" fill="#fff"/>
+                            <circle cx="83" cy="57" r="5" fill="#1e1b18"/><circle cx="81.5" cy="55" r="1.8" fill="#fff"/>
+                            <ellipse cx="49" cy="66" rx="5.5" ry="3.5" fill="#f9a8d4" opacity="0.9"/>
+                            <ellipse cx="91" cy="66" rx="5.5" ry="3.5" fill="#f9a8d4" opacity="0.9"/>
+                            <circle cx="48" cy="65" r="0.9" fill="#b45309"/><circle cx="51" cy="67" r="0.9" fill="#b45309"/>
+                            <circle cx="89" cy="67" r="0.9" fill="#b45309"/><circle cx="92" cy="65" r="0.9" fill="#b45309"/>
+                            <ellipse cx="70" cy="64" rx="2.5" ry="1.8" fill="#7c4724"/>
+                            <path d="M62 71 Q70 79 78 71" fill="none" stroke="#7c4724" stroke-width="2.5" stroke-linecap="round"/>
+                            <ellipse cx="70" cy="116" rx="30" ry="32" fill="#7c4724"/>
+                            <g class="wave-arm-l"><path d="M44 96 Q24 84 22 68" fill="none" stroke="#7c4724" stroke-width="14" stroke-linecap="round"/><circle cx="22" cy="67" r="7.5" fill="#fde2c8"/></g>
+                            <g class="wave-arm-r"><path d="M96 96 Q116 84 118 68" fill="none" stroke="#7c4724" stroke-width="14" stroke-linecap="round"/><circle cx="118" cy="67" r="7.5" fill="#fde2c8"/></g>
+                            <path d="M48 92 Q70 98 92 92 L98 128 Q70 136 42 128 Z" fill="#f472b6"/>
+                            <circle cx="70" cy="108" r="4" fill="#ffffff"/>
+                            <ellipse cx="53" cy="147" rx="11" ry="8" fill="#fde2c8"/><ellipse cx="87" cy="147" rx="11" ry="8" fill="#fde2c8"/>
+                        </svg>
+                    </div>
+                `
+            },
+            {
+                caption: 'Round of Applause!',
+                render: () => `
+                    <div class="relative w-full h-7 flex items-center justify-center gap-6 pointer-events-none">
+                        <span class="float-item text-amber-500 text-lg" style="animation-delay: 0s;">👏</span>
+                        <span class="float-item text-blue-500 text-lg" style="animation-delay: 0.4s;">✦</span>
+                        <span class="float-item text-amber-400 text-lg" style="animation-delay: 0.9s;">★</span>
+                    </div>
+                    <div class="flex items-end justify-center gap-2">
+                        <svg viewBox="0 0 140 165" class="w-32 h-36 dance-boy drop-shadow-md" aria-label="Clapping Boy Monchhichi">
+                            <circle cx="28" cy="54" r="14" fill="#7c4724"/><circle cx="28" cy="54" r="8" fill="#fcd5b5"/>
+                            <circle cx="112" cy="54" r="14" fill="#7c4724"/><circle cx="112" cy="54" r="8" fill="#fcd5b5"/>
+                            <circle cx="70" cy="56" r="40" fill="#7c4724"/>
+                            <circle cx="48" cy="24" r="12" fill="#7c4724"/><circle cx="70" cy="18" r="14" fill="#7c4724"/><circle cx="92" cy="24" r="12" fill="#7c4724"/>
+                            <ellipse cx="70" cy="61" rx="28" ry="23" fill="#fde2c8"/>
+                            <path d="M56 38 Q70 48 84 38 Q75 32 70 36 Q65 32 56 38 Z" fill="#7c4724"/>
+                            <path d="M51 58 Q57 51 63 58" fill="none" stroke="#1e1b18" stroke-width="3" stroke-linecap="round"/>
+                            <path d="M77 58 Q83 51 89 58" fill="none" stroke="#1e1b18" stroke-width="3" stroke-linecap="round"/>
+                            <ellipse cx="49" cy="66" rx="5.5" ry="3.5" fill="#fca5a5" opacity="0.9"/>
+                            <ellipse cx="91" cy="66" rx="5.5" ry="3.5" fill="#fca5a5" opacity="0.9"/>
+                            <ellipse cx="70" cy="64" rx="2.5" ry="1.8" fill="#7c4724"/>
+                            <path d="M61 70 Q70 80 79 70 Z" fill="#ef4444"/>
+                            <ellipse cx="70" cy="116" rx="30" ry="32" fill="#7c4724"/>
+                            <path d="M49 91 Q70 98 91 91 L87 115 Q70 124 53 115 Z" fill="#3b82f6"/>
+                            <g class="clap-arm-l"><path d="M42 102 Q52 106 62 102" fill="none" stroke="#7c4724" stroke-width="12" stroke-linecap="round"/><circle cx="63" cy="102" r="7" fill="#fde2c8"/></g>
+                            <g class="clap-arm-r"><path d="M98 102 Q88 106 78 102" fill="none" stroke="#7c4724" stroke-width="12" stroke-linecap="round"/><circle cx="77" cy="102" r="7" fill="#fde2c8"/></g>
+                            <g class="spark-pulse" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round">
+                                <line x1="70" y1="84" x2="70" y2="91"/><line x1="59" y1="89" x2="64" y2="94"/><line x1="81" y1="89" x2="76" y2="94"/>
+                            </g>
+                            <ellipse cx="53" cy="147" rx="11" ry="8" fill="#fde2c8"/><ellipse cx="87" cy="147" rx="11" ry="8" fill="#fde2c8"/>
+                        </svg>
+                        <svg viewBox="0 0 140 165" class="w-32 h-36 dance-girl drop-shadow-md" aria-label="Clapping Girl Monchhichi">
+                            <circle cx="34" cy="22" r="13" fill="#7c4724"/><circle cx="106" cy="22" r="13" fill="#7c4724"/>
+                            <path d="M36 27 L46 21 L44 33 Z M36 27 L27 21 L29 33 Z" fill="#ec4899"/><circle cx="36" cy="27" r="3.5" fill="#db2777"/>
+                            <path d="M104 27 L94 21 L96 33 Z M104 27 L113 21 L111 33 Z" fill="#ec4899"/><circle cx="104" cy="27" r="3.5" fill="#db2777"/>
+                            <circle cx="28" cy="54" r="14" fill="#7c4724"/><circle cx="28" cy="54" r="8" fill="#fcd5b5"/>
+                            <circle cx="112" cy="54" r="14" fill="#7c4724"/><circle cx="112" cy="54" r="8" fill="#fcd5b5"/>
+                            <circle cx="70" cy="56" r="40" fill="#7c4724"/>
+                            <ellipse cx="70" cy="61" rx="28" ry="23" fill="#fde2c8"/>
+                            <path d="M54 39 Q70 49 86 39 Q76 32 70 36 Q64 32 54 39 Z" fill="#7c4724"/>
+                            <path d="M51 58 Q57 51 63 58" fill="none" stroke="#1e1b18" stroke-width="3" stroke-linecap="round"/>
+                            <path d="M77 58 Q83 51 89 58" fill="none" stroke="#1e1b18" stroke-width="3" stroke-linecap="round"/>
+                            <ellipse cx="49" cy="66" rx="5.5" ry="3.5" fill="#f9a8d4" opacity="0.95"/>
+                            <ellipse cx="91" cy="66" rx="5.5" ry="3.5" fill="#f9a8d4" opacity="0.95"/>
+                            <ellipse cx="70" cy="64" rx="2.5" ry="1.8" fill="#7c4724"/>
+                            <path d="M61 70 Q70 80 79 70 Z" fill="#ec4899"/>
+                            <ellipse cx="70" cy="116" rx="30" ry="32" fill="#7c4724"/>
+                            <path d="M48 92 Q70 98 92 92 L98 128 Q70 136 42 128 Z" fill="#f472b6"/>
+                            <g class="clap-arm-l"><path d="M42 102 Q52 106 62 102" fill="none" stroke="#7c4724" stroke-width="12" stroke-linecap="round"/><circle cx="63" cy="102" r="7" fill="#fde2c8"/></g>
+                            <g class="clap-arm-r"><path d="M98 102 Q88 106 78 102" fill="none" stroke="#7c4724" stroke-width="12" stroke-linecap="round"/><circle cx="77" cy="102" r="7" fill="#fde2c8"/></g>
+                            <g class="spark-pulse" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round">
+                                <line x1="70" y1="84" x2="70" y2="91"/><line x1="59" y1="89" x2="64" y2="94"/><line x1="81" y1="89" x2="76" y2="94"/>
+                            </g>
+                            <ellipse cx="53" cy="147" rx="11" ry="8" fill="#fde2c8"/><ellipse cx="87" cy="147" rx="11" ry="8" fill="#fde2c8"/>
+                        </svg>
+                    </div>
+                `
+            },
+            {
+                caption: 'High Five Victory!',
+                render: () => `
+                    <svg viewBox="0 0 280 175" class="w-72 h-44 drop-shadow-md" aria-label="Monchhichi Couple High Five">
+                        <g class="spark-pulse" transform="translate(140, 56)">
+                            <polygon points="0,-24 6,-8 22,-8 9,2 14,18 0,9 -14,18 -9,2 -22,-8 -6,-8" fill="#fbbf24" stroke="#f59e0b" stroke-width="1.5"/>
+                        </g>
+                        <g class="highfive-boy">
+                            <circle cx="38" cy="64" r="13" fill="#7c4724"/><circle cx="38" cy="64" r="7" fill="#fcd5b5"/>
+                            <circle cx="110" cy="64" r="13" fill="#7c4724"/><circle cx="110" cy="64" r="7" fill="#fcd5b5"/>
+                            <circle cx="74" cy="66" r="36" fill="#7c4724"/>
+                            <circle cx="58" cy="36" r="11" fill="#7c4724"/><circle cx="76" cy="32" r="12" fill="#7c4724"/>
+                            <ellipse cx="76" cy="70" rx="25" ry="20" fill="#fde2c8"/>
+                            <circle cx="66" cy="66" r="4.5" fill="#1e1b18"/><circle cx="65" cy="64.5" r="1.5" fill="#fff"/>
+                            <circle cx="88" cy="66" r="4.5" fill="#1e1b18"/><circle cx="87" cy="64.5" r="1.5" fill="#fff"/>
+                            <ellipse cx="59" cy="74" rx="4.5" ry="3" fill="#fca5a5" opacity="0.85"/>
+                            <ellipse cx="94" cy="74" rx="4.5" ry="3" fill="#fca5a5" opacity="0.85"/>
+                            <path d="M68 78 Q77 85 86 78" fill="none" stroke="#7c4724" stroke-width="2.5" stroke-linecap="round"/>
+                            <ellipse cx="74" cy="122" rx="27" ry="29" fill="#7c4724"/>
+                            <path d="M55 99 Q74 106 93 99 L89 122 Q74 129 59 122 Z" fill="#ef4444"/>
+                            <path d="M96 105 Q122 86 133 62" fill="none" stroke="#7c4724" stroke-width="13" stroke-linecap="round"/>
+                            <circle cx="134" cy="60" r="8" fill="#fde2c8"/>
+                            <path d="M50 108 Q34 114 30 124" fill="none" stroke="#7c4724" stroke-width="12" stroke-linecap="round"/>
+                            <circle cx="29" cy="125" r="7" fill="#fde2c8"/>
+                            <ellipse cx="59" cy="151" rx="10" ry="7" fill="#fde2c8"/><ellipse cx="89" cy="151" rx="10" ry="7" fill="#fde2c8"/>
+                        </g>
+                        <g class="highfive-girl">
+                            <circle cx="174" cy="36" r="12" fill="#7c4724"/><circle cx="238" cy="36" r="12" fill="#7c4724"/>
+                            <path d="M176 41 L185 35 L183 46 Z M176 41 L167 35 L169 46 Z" fill="#ec4899"/>
+                            <path d="M236 41 L227 35 L229 46 Z M236 41 L245 35 L243 46 Z" fill="#ec4899"/>
+                            <circle cx="170" cy="64" r="13" fill="#7c4724"/><circle cx="170" cy="64" r="7" fill="#fcd5b5"/>
+                            <circle cx="242" cy="64" r="13" fill="#7c4724"/><circle cx="242" cy="64" r="7" fill="#fcd5b5"/>
+                            <circle cx="206" cy="66" r="36" fill="#7c4724"/>
+                            <ellipse cx="204" cy="70" rx="25" ry="20" fill="#fde2c8"/>
+                            <circle cx="192" cy="66" r="4.5" fill="#1e1b18"/><circle cx="191" cy="64.5" r="1.5" fill="#fff"/>
+                            <circle cx="214" cy="66" r="4.5" fill="#1e1b18"/><circle cx="213" cy="64.5" r="1.5" fill="#fff"/>
+                            <ellipse cx="186" cy="74" rx="4.5" ry="3" fill="#f9a8d4" opacity="0.9"/>
+                            <ellipse cx="221" cy="74" rx="4.5" ry="3" fill="#f9a8d4" opacity="0.9"/>
+                            <path d="M194 78 Q203 85 212 78" fill="none" stroke="#7c4724" stroke-width="2.5" stroke-linecap="round"/>
+                            <ellipse cx="206" cy="122" rx="27" ry="29" fill="#7c4724"/>
+                            <path d="M186 100 Q206 106 226 100 L231 134 Q206 141 181 134 Z" fill="#f472b6"/>
+                            <path d="M184 105 Q158 86 147 62" fill="none" stroke="#7c4724" stroke-width="13" stroke-linecap="round"/>
+                            <circle cx="146" cy="60" r="8" fill="#fde2c8"/>
+                            <path d="M230 108 Q246 114 250 124" fill="none" stroke="#7c4724" stroke-width="12" stroke-linecap="round"/>
+                            <circle cx="251" cy="125" r="7" fill="#fde2c8"/>
+                            <ellipse cx="191" cy="151" rx="10" ry="7" fill="#fde2c8"/><ellipse cx="221" cy="151" rx="10" ry="7" fill="#fde2c8"/>
+                        </g>
+                    </svg>
+                `
+            },
+            {
+                caption: 'Sweet Victory Kiss!',
+                render: () => `
+                    <div class="relative w-full h-7 flex items-center justify-center gap-4 pointer-events-none">
+                        <span class="float-item text-rose-500 text-xl" style="animation-delay: 0s;">♥</span>
+                        <span class="float-item text-pink-500 text-2xl" style="animation-delay: 0.45s;">♥</span>
+                        <span class="float-item text-red-500 text-lg" style="animation-delay: 0.9s;">♥</span>
+                    </div>
+                    <svg viewBox="0 0 260 165" class="w-64 h-40 drop-shadow-md" aria-label="Monchhichi Couple Kissing">
+                        <g class="kiss-boy">
+                            <circle cx="48" cy="56" r="13" fill="#7c4724"/><circle cx="48" cy="56" r="7" fill="#fcd5b5"/>
+                            <circle cx="84" cy="58" r="36" fill="#7c4724"/>
+                            <circle cx="68" cy="28" r="11" fill="#7c4724"/><circle cx="86" cy="25" r="12" fill="#7c4724"/>
+                            <ellipse cx="92" cy="62" rx="24" ry="20" fill="#fde2c8"/>
+                            <path d="M84 57 Q90 52 96 57" fill="none" stroke="#1e1b18" stroke-width="2.6" stroke-linecap="round"/>
+                            <ellipse cx="88" cy="67" rx="6" ry="3.8" fill="#fb7185" opacity="0.85"/>
+                            <path d="M112 64 Q118 66 112 69" fill="none" stroke="#7c4724" stroke-width="2.5" stroke-linecap="round"/>
+                            <ellipse cx="82" cy="116" rx="27" ry="29" fill="#7c4724"/>
+                            <path d="M63 93 Q82 99 101 93 L97 116 Q82 123 67 116 Z" fill="#3b82f6"/>
+                            <path d="M104 106 Q116 108 122 104" fill="none" stroke="#7c4724" stroke-width="11" stroke-linecap="round"/>
+                            <circle cx="124" cy="104" r="6.5" fill="#fde2c8"/>
+                            <ellipse cx="69" cy="145" rx="10" ry="7" fill="#fde2c8"/><ellipse cx="95" cy="145" rx="10" ry="7" fill="#fde2c8"/>
+                        </g>
+                        <g class="kiss-girl">
+                            <circle cx="204" cy="30" r="12" fill="#7c4724"/>
+                            <path d="M202 35 L193 29 L195 40 Z M202 35 L211 29 L209 40 Z" fill="#ec4899"/>
+                            <circle cx="212" cy="56" r="13" fill="#7c4724"/><circle cx="212" cy="56" r="7" fill="#fcd5b5"/>
+                            <circle cx="176" cy="58" r="36" fill="#7c4724"/>
+                            <ellipse cx="168" cy="62" rx="24" ry="20" fill="#fde2c8"/>
+                            <path d="M164 57 Q170 52 176 57" fill="none" stroke="#1e1b18" stroke-width="2.6" stroke-linecap="round"/>
+                            <ellipse cx="172" cy="67" rx="6" ry="3.8" fill="#f472b6" opacity="0.9"/>
+                            <path d="M148 64 Q142 66 148 69" fill="none" stroke="#7c4724" stroke-width="2.5" stroke-linecap="round"/>
+                            <ellipse cx="178" cy="116" rx="27" ry="29" fill="#7c4724"/>
+                            <path d="M158 94 Q178 100 198 94 L203 128 Q178 135 153 128 Z" fill="#f472b6"/>
+                            <path d="M156 106 Q144 108 138 104" fill="none" stroke="#7c4724" stroke-width="11" stroke-linecap="round"/>
+                            <circle cx="136" cy="104" r="6.5" fill="#fde2c8"/>
+                            <ellipse cx="165" cy="145" rx="10" ry="7" fill="#fde2c8"/><ellipse cx="191" cy="145" rx="10" ry="7" fill="#fde2c8"/>
+                        </g>
+                        <text x="130" y="54" text-anchor="middle" fill="#e11d48" font-size="20" class="spark-pulse">♥</text>
+                    </svg>
+                `
+            },
+            {
+                caption: 'Warm Victory Hug!',
+                render: () => `
+                    <div class="relative w-full h-7 flex items-center justify-center gap-5 pointer-events-none">
+                        <span class="float-item text-rose-400 text-lg" style="animation-delay: 0.1s;">♥</span>
+                        <span class="float-item text-amber-400 text-xl" style="animation-delay: 0.6s;">✦</span>
+                        <span class="float-item text-pink-500 text-lg" style="animation-delay: 1.1s;">♥</span>
+                    </div>
+                    <svg viewBox="0 0 240 165" class="w-60 h-40 drop-shadow-md" aria-label="Monchhichi Couple Hugging">
+                        <g class="hug-group">
+                            <circle cx="120" cy="95" r="62" fill="#fce7f3" opacity="0.7"/>
+                            <circle cx="54" cy="58" r="13" fill="#7c4724"/><circle cx="54" cy="58" r="7" fill="#fcd5b5"/>
+                            <circle cx="90" cy="58" r="35" fill="#7c4724"/>
+                            <circle cx="76" cy="28" r="11" fill="#7c4724"/><circle cx="94" cy="26" r="11" fill="#7c4724"/>
+                            <ellipse cx="92" cy="63" rx="23" ry="19" fill="#fde2c8"/>
+                            <path d="M81 59 Q86 54 91 59" fill="none" stroke="#1e1b18" stroke-width="2.5" stroke-linecap="round"/>
+                            <path d="M98 59 Q103 54 108 59" fill="none" stroke="#1e1b18" stroke-width="2.5" stroke-linecap="round"/>
+                            <ellipse cx="79" cy="67" rx="4.5" ry="3" fill="#fca5a5"/>
+                            <path d="M88 71 Q94 76 100 71" fill="none" stroke="#7c4724" stroke-width="2.2" stroke-linecap="round"/>
+                            <ellipse cx="94" cy="116" rx="27" ry="29" fill="#7c4724"/>
+                            <path d="M75 94 Q94 100 110 94 L106 118 Q92 124 79 118 Z" fill="#ef4444"/>
+                            <circle cx="176" cy="30" r="12" fill="#7c4724"/>
+                            <path d="M174 35 L165 29 L167 40 Z M174 35 L183 29 L181 40 Z" fill="#ec4899"/>
+                            <circle cx="186" cy="58" r="13" fill="#7c4724"/><circle cx="186" cy="58" r="7" fill="#fcd5b5"/>
+                            <circle cx="150" cy="58" r="35" fill="#7c4724"/>
+                            <ellipse cx="148" cy="63" rx="23" ry="19" fill="#fde2c8"/>
+                            <path d="M132 59 Q137 54 142 59" fill="none" stroke="#1e1b18" stroke-width="2.5" stroke-linecap="round"/>
+                            <path d="M149 59 Q154 54 159 59" fill="none" stroke="#1e1b18" stroke-width="2.5" stroke-linecap="round"/>
+                            <ellipse cx="161" cy="67" rx="4.5" ry="3" fill="#f9a8d4"/>
+                            <path d="M140 71 Q146 76 152 71" fill="none" stroke="#7c4724" stroke-width="2.2" stroke-linecap="round"/>
+                            <ellipse cx="146" cy="116" rx="27" ry="29" fill="#7c4724"/>
+                            <path d="M130 94 Q148 100 166 94 L170 128 Q148 134 126 128 Z" fill="#f472b6"/>
+                            <path d="M84 106 Q116 118 148 106" fill="none" stroke="#7c4724" stroke-width="13" stroke-linecap="round"/>
+                            <circle cx="151" cy="105" r="7" fill="#fde2c8"/>
+                            <path d="M156 115 Q122 126 92 114" fill="none" stroke="#7c4724" stroke-width="12" stroke-linecap="round"/>
+                            <circle cx="89" cy="113" r="7" fill="#fde2c8"/>
+                            <ellipse cx="82" cy="146" rx="10" ry="7" fill="#fde2c8"/><ellipse cx="106" cy="146" rx="10" ry="7" fill="#fde2c8"/>
+                            <ellipse cx="134" cy="146" rx="10" ry="7" fill="#fde2c8"/><ellipse cx="158" cy="146" rx="10" ry="7" fill="#fde2c8"/>
+                        </g>
+                    </svg>
+                `
+            },
+            {
+                caption: 'Cute Piggy Dance Party!',
+                render: () => `
+                    <div class="relative w-full h-7 flex items-center justify-center gap-6 pointer-events-none">
+                        <span class="float-item text-pink-500 text-lg" style="animation-delay: 0s;">♪</span>
+                        <span class="float-item text-amber-400 text-xl" style="animation-delay: 0.4s;">✦</span>
+                        <span class="float-item text-blue-500 text-lg" style="animation-delay: 0.8s;">♫</span>
+                    </div>
+                    <div class="flex items-end justify-center gap-2">
+                        <svg viewBox="0 0 140 155" class="w-32 h-36 piggy-left drop-shadow-md" aria-label="Dancing Cute Piggy 1">
+                            <path d="M26 108 Q14 102 18 93 Q23 88 26 96" fill="none" stroke="#f472b6" stroke-width="4" stroke-linecap="round"/>
+                            <ellipse cx="70" cy="106" rx="38" ry="32" fill="#fbcfe8" stroke="#f472b6" stroke-width="2"/>
+                            <path d="M36 46 Q24 22 48 32 Z" fill="#f9a8d4" stroke="#f472b6" stroke-width="2"/>
+                            <path d="M104 46 Q116 22 92 32 Z" fill="#f9a8d4" stroke="#f472b6" stroke-width="2"/>
+                            <circle cx="70" cy="58" r="36" fill="#fbcfe8" stroke="#f472b6" stroke-width="2"/>
+                            <circle cx="55" cy="52" r="4.5" fill="#1e1b18"/><circle cx="53.8" cy="50.5" r="1.5" fill="#fff"/>
+                            <circle cx="85" cy="52" r="4.5" fill="#1e1b18"/><circle cx="83.8" cy="50.5" r="1.5" fill="#fff"/>
+                            <ellipse cx="44" cy="62" rx="6" ry="3.5" fill="#f472b6" opacity="0.55"/>
+                            <ellipse cx="96" cy="62" rx="6" ry="3.5" fill="#f472b6" opacity="0.55"/>
+                            <ellipse cx="70" cy="64" rx="14" ry="10" fill="#f9a8d4" stroke="#f472b6" stroke-width="1.8"/>
+                            <ellipse cx="65" cy="64" rx="2.5" ry="3.8" fill="#be185d"/>
+                            <ellipse cx="75" cy="64" rx="2.5" ry="3.8" fill="#be185d"/>
+                            <path d="M62 77 Q70 83 78 77" fill="none" stroke="#be185d" stroke-width="2.2" stroke-linecap="round"/>
+                            <g class="wave-arm-l"><path d="M36 98 Q20 88 18 76" fill="none" stroke="#fbcfe8" stroke-width="11" stroke-linecap="round"/><circle cx="18" cy="75" r="5.5" fill="#f472b6"/></g>
+                            <g class="wave-arm-r"><path d="M104 98 Q120 88 122 76" fill="none" stroke="#fbcfe8" stroke-width="11" stroke-linecap="round"/><circle cx="122" cy="75" r="5.5" fill="#f472b6"/></g>
+                            <ellipse cx="52" cy="138" rx="9" ry="7" fill="#f472b6"/>
+                            <ellipse cx="88" cy="138" rx="9" ry="7" fill="#f472b6"/>
+                        </svg>
+                        <svg viewBox="0 0 140 155" class="w-32 h-36 piggy-right drop-shadow-md" aria-label="Dancing Cute Piggy 2">
+                            <path d="M114 108 Q126 102 122 93 Q117 88 114 96" fill="none" stroke="#f472b6" stroke-width="4" stroke-linecap="round"/>
+                            <ellipse cx="70" cy="106" rx="38" ry="32" fill="#fbcfe8" stroke="#f472b6" stroke-width="2"/>
+                            <path d="M36 46 Q24 22 48 32 Z" fill="#f9a8d4" stroke="#f472b6" stroke-width="2"/>
+                            <path d="M104 46 Q116 22 92 32 Z" fill="#f9a8d4" stroke="#f472b6" stroke-width="2"/>
+                            <circle cx="70" cy="58" r="36" fill="#fbcfe8" stroke="#f472b6" stroke-width="2"/>
+                            <path d="M70 24 L58 17 L60 29 Z M70 24 L82 17 L80 29 Z" fill="#ec4899"/>
+                            <circle cx="70" cy="24" r="4" fill="#db2777"/>
+                            <path d="M50 53 Q55 47 60 53" fill="none" stroke="#1e1b18" stroke-width="2.8" stroke-linecap="round"/>
+                            <path d="M80 53 Q85 47 90 53" fill="none" stroke="#1e1b18" stroke-width="2.8" stroke-linecap="round"/>
+                            <ellipse cx="44" cy="62" rx="6" ry="3.5" fill="#f472b6" opacity="0.6"/>
+                            <ellipse cx="96" cy="62" rx="6" ry="3.5" fill="#f472b6" opacity="0.6"/>
+                            <ellipse cx="70" cy="64" rx="14" ry="10" fill="#f9a8d4" stroke="#f472b6" stroke-width="1.8"/>
+                            <ellipse cx="65" cy="64" rx="2.5" ry="3.8" fill="#be185d"/>
+                            <ellipse cx="75" cy="64" rx="2.5" ry="3.8" fill="#be185d"/>
+                            <path d="M62 77 Q70 83 78 77" fill="none" stroke="#be185d" stroke-width="2.2" stroke-linecap="round"/>
+                            <g class="wave-arm-l"><path d="M36 98 Q20 88 18 76" fill="none" stroke="#fbcfe8" stroke-width="11" stroke-linecap="round"/><circle cx="18" cy="75" r="5.5" fill="#f472b6"/></g>
+                            <g class="wave-arm-r"><path d="M104 98 Q120 88 122 76" fill="none" stroke="#fbcfe8" stroke-width="11" stroke-linecap="round"/><circle cx="122" cy="75" r="5.5" fill="#f472b6"/></g>
+                            <ellipse cx="52" cy="138" rx="9" ry="7" fill="#f472b6"/>
+                            <ellipse cx="88" cy="138" rx="9" ry="7" fill="#f472b6"/>
+                        </svg>
+                    </div>
+                `
+            }
+        ];
+
+        function showCelebrationStyle(index) {
+            currentCelebrationIndex = index;
+            const style = CELEBRATION_STYLES[index];
+            document.getElementById('celebration-stage').innerHTML = style.render();
+            document.getElementById('celebration-caption').textContent = style.caption;
+        }
+
+        function pickRandomCelebration() {
+            let nextIdx;
+            do {
+                nextIdx = Math.floor(Math.random() * CELEBRATION_STYLES.length);
+            } while (nextIdx === currentCelebrationIndex && CELEBRATION_STYLES.length > 1);
+            showCelebrationStyle(nextIdx);
+        }
+
+        function nextCelebration() {
+            const nextIdx = (currentCelebrationIndex + 1) % CELEBRATION_STYLES.length;
+            showCelebrationStyle(nextIdx);
+        }
+
+        function openCelebrationPreview() {
+            document.getElementById('win-title').textContent = 'Celebration Preview!';
+            document.getElementById('win-summary').textContent = `Time: ${formatTime(secondsElapsed)} • Mistakes: ${mistakes}`;
+            pickRandomCelebration();
+            spawnConfetti();
+            document.getElementById('win-overlay').classList.remove('hidden');
+        }
 
         // --- INITIALIZATION ---
         function initGame() {
@@ -580,6 +870,9 @@
             document.getElementById('timer-display').textContent = formatTime(secondsElapsed);
         }
 
+        /**
+         * Builds the 1–9 Number Pad with large bold digits and a subtle remaining-count badge.
+         */
         function buildNumpad() {
             const pad = document.getElementById('numpad');
             pad.innerHTML = '';
@@ -587,8 +880,12 @@
             for (let i = 1; i <= 9; i++) {
                 const btn = document.createElement('button');
                 btn.id = `numpad-btn-${i}`;
-                btn.className = 'bg-white hover:bg-indigo-50 text-slate-800 font-bold py-3 sm:py-3.5 rounded-xl shadow-sm border border-slate-200 active:scale-95 transition-all text-lg sm:text-xl flex items-center justify-center relative';
-                btn.textContent = i;
+                btn.type = 'button';
+                btn.className = 'min-h-[52px] bg-white hover:bg-indigo-50 text-slate-900 rounded-xl shadow-sm border border-slate-300 active:scale-95 transition-all flex flex-col items-center justify-center py-1 select-none';
+                btn.innerHTML = `
+                    <span id="numpad-digit-${i}" class="text-xl font-bold leading-none">${i}</span>
+                    <span id="numpad-rem-${i}" class="text-[10px] font-semibold text-slate-400 leading-none mt-1">9</span>
+                `;
                 btn.onclick = () => handleInput(i);
                 pad.appendChild(btn);
             }
@@ -613,32 +910,20 @@
             updateGridVisuals();
         }
 
-        /**
-         * Computes all legally possible candidate numbers (1-9) for an empty cell
-         * based on correctly placed / given digits in its row, column, and 3x3 box.
-         */
         function getPossibleCandidates(r, c) {
             const used = new Set();
 
-            // Check row & column for correctly placed / given digits
             for (let i = 0; i < 9; i++) {
-                if (board[r][i] !== 0 && board[r][i] === solution[r][i]) {
-                    used.add(board[r][i]);
-                }
-                if (board[i][c] !== 0 && board[i][c] === solution[i][c]) {
-                    used.add(board[i][c]);
-                }
+                if (board[r][i] !== 0 && board[r][i] === solution[r][i]) used.add(board[r][i]);
+                if (board[i][c] !== 0 && board[i][c] === solution[i][c]) used.add(board[i][c]);
             }
 
-            // Check 3x3 box
             const boxR = Math.floor(r / 3) * 3;
             const boxC = Math.floor(c / 3) * 3;
             for (let i = 0; i < 3; i++) {
                 for (let j = 0; j < 3; j++) {
                     const val = board[boxR + i][boxC + j];
-                    if (val !== 0 && val === solution[boxR + i][boxC + j]) {
-                        used.add(val);
-                    }
+                    if (val !== 0 && val === solution[boxR + i][boxC + j]) used.add(val);
                 }
             }
 
@@ -687,15 +972,11 @@
                     const val = board[r][c];
                     const isFixed = initialBoard[r][c] !== 0;
                     const isMistake = val !== 0 && val !== solution[r][c];
-
-                    // Preserve flash animation class if currently animating
                     const isFlashing = cell.classList.contains('animate-flash-blue');
 
-                    // Reset base classes
                     cell.className = 'cell cursor-pointer select-none text-lg sm:text-2xl';
                     if (isFlashing) cell.classList.add('animate-flash-blue');
 
-                    // Render content: number OR light orange hint candidates
                     if (val !== 0) {
                         cell.innerHTML = '';
                         cell.textContent = val;
@@ -711,7 +992,6 @@
                         cell.innerHTML = '';
                     }
 
-                    // Typography styling
                     if (isMistake) {
                         cell.classList.add('bg-red-100', 'text-red-600', 'font-extrabold', 'ring-2', 'ring-inset', 'ring-red-400');
                     } else if (isFixed) {
@@ -720,7 +1000,6 @@
                         cell.classList.add('text-indigo-600', 'font-semibold');
                     }
 
-                    // Selection & relationship highlighting (only if not a mistake)
                     const isSelected = r === selR && c === selC;
                     const isRelated = selR !== -1 && (
                         r === selR ||
@@ -738,7 +1017,6 @@
                             cell.classList.add('bg-slate-100');
                         }
                     } else if (isSelected) {
-                        // Slightly stronger red highlight when a mistake cell is selected
                         cell.classList.remove('bg-red-100');
                         cell.classList.add('bg-red-200');
                     }
@@ -749,8 +1027,7 @@
         }
 
         /**
-         * Tracks how many times each digit (1-9) is correctly placed (matching solution).
-         * Crosses out and dims any digit that has all 9 instances correctly placed.
+         * Updates remaining counts and crosses out + disables digits with all 9 correctly placed.
          */
         function updateNumpadVisuals() {
             const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 };
@@ -766,16 +1043,23 @@
 
             for (let i = 1; i <= 9; i++) {
                 const btn = document.getElementById(`numpad-btn-${i}`);
-                if (!btn) continue;
+                const digitEl = document.getElementById(`numpad-digit-${i}`);
+                const remEl = document.getElementById(`numpad-rem-${i}`);
+                if (!btn || !digitEl || !remEl) continue;
 
-                if (counts[i] >= 9) {
-                    btn.classList.add('line-through', 'opacity-40', 'bg-slate-100', 'text-slate-400', 'border-slate-200');
-                    btn.classList.remove('bg-white', 'text-slate-800', 'hover:bg-indigo-50');
+                const remaining = Math.max(0, 9 - counts[i]);
+                remEl.textContent = remaining === 0 ? '✓' : remaining;
+
+                if (remaining === 0) {
+                    btn.disabled = true;
+                    btn.className = 'min-h-[52px] bg-slate-100 text-slate-400 rounded-xl border border-slate-200 opacity-40 cursor-not-allowed flex flex-col items-center justify-center py-1 select-none';
+                    digitEl.className = 'text-xl font-bold leading-none line-through decoration-2';
                     btn.title = `${i} completed`;
                 } else {
-                    btn.classList.remove('line-through', 'opacity-40', 'bg-slate-100', 'text-slate-400');
-                    btn.classList.add('bg-white', 'text-slate-800', 'hover:bg-indigo-50');
-                    btn.title = `Enter ${i}`;
+                    btn.disabled = false;
+                    btn.className = 'min-h-[52px] bg-white hover:bg-indigo-50 text-slate-900 rounded-xl shadow-sm border border-slate-300 active:scale-95 transition-all flex flex-col items-center justify-center py-1 select-none cursor-pointer';
+                    digitEl.className = 'text-xl font-bold leading-none';
+                    btn.title = `Enter ${i} (${remaining} left)`;
                 }
             }
         }
@@ -785,7 +1069,6 @@
             mistakes++;
             document.getElementById('mistake-count').textContent = mistakes;
 
-            // Shake the specific cell
             const gridEl = document.getElementById('grid');
             const cell = gridEl.children[r * 9 + c];
             if (cell) {
@@ -795,15 +1078,12 @@
                 setTimeout(() => cell.classList.remove('animate-shake'), 380);
             }
 
-            // Show non-blocking toast badge
             const toast = document.getElementById('mistake-toast');
             toast.classList.remove('opacity-0');
             toast.classList.add('opacity-100');
 
             if (toastTimeout) clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                hideMistakeToast();
-            }, 1800);
+            toastTimeout = setTimeout(() => hideMistakeToast(), 1800);
         }
 
         function hideMistakeToast() {
@@ -812,37 +1092,31 @@
             toast.classList.add('opacity-0');
         }
 
-        // --- LIGHT BLUE COMPLETION FLASH ---
+        // --- VIBRANT BLUE COMPLETION FLASH ---
         function checkAndFlashCompleted(r, c) {
             const gridEl = document.getElementById('grid');
             const cells = gridEl.children;
             const flashIndices = [];
 
-            // Check Row
+            // Row
             let rowComplete = true;
             for (let i = 0; i < 9; i++) {
-                if (board[r][i] !== solution[r][i]) {
-                    rowComplete = false;
-                    break;
-                }
+                if (board[r][i] !== solution[r][i]) { rowComplete = false; break; }
             }
             if (rowComplete) {
                 for (let i = 0; i < 9; i++) flashIndices.push(r * 9 + i);
             }
 
-            // Check Column
+            // Column
             let colComplete = true;
             for (let i = 0; i < 9; i++) {
-                if (board[i][c] !== solution[i][c]) {
-                    colComplete = false;
-                    break;
-                }
+                if (board[i][c] !== solution[i][c]) { colComplete = false; break; }
             }
             if (colComplete) {
                 for (let i = 0; i < 9; i++) flashIndices.push(i * 9 + c);
             }
 
-            // Check 3x3 Box
+            // 3x3 Box
             let boxComplete = true;
             const boxR = Math.floor(r / 3) * 3;
             const boxC = Math.floor(c / 3) * 3;
@@ -862,7 +1136,6 @@
                 }
             }
 
-            // Deduplicate and apply gentle cascading light blue flash
             const uniqueIndices = [...new Set(flashIndices)];
             uniqueIndices.forEach((idx, order) => {
                 const cell = cells[idx];
@@ -871,27 +1144,21 @@
                     cell.classList.remove('animate-flash-blue');
                     void cell.offsetWidth;
                     cell.classList.add('animate-flash-blue');
-                    setTimeout(() => {
-                        cell.classList.remove('animate-flash-blue');
-                    }, 760);
-                }, order * 22);
+                    setTimeout(() => cell.classList.remove('animate-flash-blue'), 820);
+                }, order * 24);
             });
         }
 
-        // --- INPUT & UNDO HANDLING ---
+        // --- INPUT & UNDO ---
         function handleInput(val) {
             if (isGameWon || !selectedCell) return;
             const { r, c } = selectedCell;
-
-            // Fixed given cells cannot be modified
             if (initialBoard[r][c] !== 0) return;
 
             const prevVal = board[r][c];
             const newVal = val === 'clear' ? 0 : parseInt(val, 10);
-
             if (prevVal === newVal) return;
 
-            // Record move for Undo
             history.push({ r, c, prevVal });
             board[r][c] = newVal;
 
@@ -899,10 +1166,8 @@
 
             if (newVal !== 0) {
                 if (newVal !== solution[r][c]) {
-                    // Immediate mistake check against solution
                     showMistakeFeedback(r, c);
                 } else {
-                    // Correct entry: check for row/col/box completion flash
                     checkAndFlashCompleted(r, c);
                     checkWinCondition();
                 }
@@ -946,7 +1211,7 @@
             }
         });
 
-        // --- WIN CONDITION & MONCHHICHI CELEBRATION ---
+        // --- WIN CONDITION & CELEBRATION ---
         function checkWinCondition() {
             for (let r = 0; r < 9; r++) {
                 for (let c = 0; c < 9; c++) {
@@ -959,9 +1224,11 @@
             if (timerInterval) clearInterval(timerInterval);
             updateGridVisuals();
 
+            document.getElementById('win-title').textContent = 'Yay! Puzzle Solved!';
             document.getElementById('win-summary').textContent =
                 `Time: ${formatTime(secondsElapsed)} • Mistakes: ${mistakes}`;
 
+            pickRandomCelebration();
             spawnConfetti();
             setTimeout(() => {
                 document.getElementById('win-overlay').classList.remove('hidden');
